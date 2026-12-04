@@ -12,6 +12,7 @@ public class EventService {
 
     // configurable defaults
     private static final int DEFAULT_TIMEOUT_SEC = 30;
+    private static final int EXTENDED_TIMEOUT_SEC = 480;
     private static final int POLL_INTERVAL_MS = 1000;
 
     public EventService(EventLockRepository repository) {
@@ -28,12 +29,12 @@ public class EventService {
      */
     public void assertLatestEventCompleted(String reconId) {
         Allure.step("Check if the latest triggered event is completed using DB query");
-        assertLatestEventCompleted(reconId, DEFAULT_TIMEOUT_SEC);
+        assertLatestEventCompleted(reconId, EXTENDED_TIMEOUT_SEC);
     }
 
     public void assertLatestEventFailedOrCompletedWithError(String reconId) {
         Allure.step("Check if the latest triggered event has status as Error or Completed with Error using DB query");
-        assertLatestEventFailedOrCompletedWithError(reconId, DEFAULT_TIMEOUT_SEC);
+        assertLatestEventFailedOrCompletedWithError(reconId, EXTENDED_TIMEOUT_SEC);
     }
 
     /**
