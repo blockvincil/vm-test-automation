@@ -2,12 +2,8 @@ package com.qa.blocrecon.testcases;
 
 import com.qa.blocrecon.base.BaseTest;
 import com.qa.blocrecon.factory.DriverFactory;
-import org.openqa.selenium.By;
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.interactions.Actions;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.SkipException;
 import utils.FileAttachmentUtil;
 import utils.TestListener;
@@ -24,7 +20,7 @@ import org.testng.annotations.Test;
 
 import java.io.InputStream;
 import java.time.LocalDate;
-import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -3401,6 +3397,8 @@ public class CashReconTest extends BaseTest {
         List<Map<String, String>> excelData =
                 ExcelUtil.readExcelNormalizedWithRequiredHeaders(is, "Sheet1", cashDashboardsColumnKeyMapping, requiredColumns);
 
+        System.out.println("Excel Data\n"+excelData);
+
 //      Debug print
 //        for (Map<String, String> excelDatum : excelData)
 //            System.out.println(excelDatum);
@@ -3415,6 +3413,8 @@ public class CashReconTest extends BaseTest {
         // 6. Get required columns from Cash Items dashboard
         gridPage = new GridPage(driver);
         List<Map<String, String>> rawData = gridPage.getGridRawData(requiredColumns);
+
+        System.out.println("UI Data\n"+rawData);
 
 //      Debug print
 //        System.out.println("\n");
@@ -3478,8 +3478,8 @@ public class CashReconTest extends BaseTest {
     @Owner("QA")
     @Severity(SeverityLevel.CRITICAL)
     @Feature("PROD ISSUES")
-    @Story("Ungrouping is blocked when the selected record is not a group")
-    @Test(groups = "Prod Issues", description = "Right-clicking a group must not ungroup a selected ordinary transaction")
+    @Story("PROD32 - Ungrouping is blocked when the selected record is not a group")
+    @Test(groups = "Prod Issues", description = "PROD32 - Right-clicking a group must not ungroup a selected ordinary transaction")
     public void ungroupingIsBlockedForSelectedUngroupedTransaction() throws Exception {
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
         eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
@@ -3490,45 +3490,42 @@ public class CashReconTest extends BaseTest {
         cashReconPage.selectRecon(prop.getProperty("recon_name"));
         gridPage = new GridPage(driver);
         gridPage.adjustZoom(15);
-        Assert.assertTrue(cashReconPage.groupItems().contains("Items Grouped Successfully"), "Grouping failed");
-        cashReconPage.refresh();
+        cashReconPage.verifyUngroupingBlockedForSelectedTransaction();
+    }
 
-        By assetCells = By.xpath("//div[@class='ag-center-cols-container']//div[@role='row']//div[@col-id='asset_id']");
-        List<WebElement> cells = driver.findElements(assetCells);
-        WebElement ungrouped = cells.stream().filter(cell -> !cell.getText().trim().isEmpty()
-                && !cell.getText().contains("|group")).findFirst()
-                .orElseThrow(() -> new AssertionError("Test requires an ungrouped transaction alongside the group"));
-        WebElement grouped = cells.stream().filter(cell -> cell.getText().contains("|group")).findFirst()
-                .orElseThrow(() -> new AssertionError("Test requires a grouped transaction"));
-        List<String> before = cells.stream().map(cell -> cell.getText().trim()).sorted().toList();
-        String ungroupedId = ungrouped.getText().trim();
-        String groupId = grouped.getText().trim();
+    @Owner("QA")
+    @Severity(SeverityLevel.CRITICAL)
+    @Feature("PROD ISSUES")
+    @Story("Exception processing for descriptions containing an apostrophe")
+    @Test(groups = "Prod Issues", description = "Create and add to an exception for cash records containing apostrophes")
+    public void exceptionProcessingForDescriptionsWithApostrophes() throws Exception {
+        eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
+        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+                prop.getProperty("recon_name"), eventRuleHierarchiesPageDTO.getBloc1448());
+        eventService.assertLatestEventCompleted(prop.getProperty("recon_id"));
 
-        ungrouped.click();
-        Assert.assertEquals(ungrouped.findElement(By.xpath("ancestor::div[@role='row'][1]"))
-                .getAttribute("aria-selected"), "true", "Ungrouped transaction was not selected");
-        new Actions(driver).contextClick(grouped).perform();
-        Assert.assertEquals(ungrouped.findElement(By.xpath("ancestor::div[@role='row'][1]"))
-                .getAttribute("aria-selected"), "true", "Right-click changed the selected transaction");
+        cashReconPage = homePage.goToCashRecon();
+        cashReconPage.selectRecon(prop.getProperty("recon_name"));
+        Assert.assertTrue(cashReconPage.isCashReconDataPresent(), "Cash Recon has no records");
+        gridPage = new GridPage(driver);
+        gridPage.adjustZoom(15);
+        cashReconPage.verifyExceptionProcessingForApostrophes();
+    }
 
-        WebDriverWait uiWait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        uiWait.until(ExpectedConditions.elementToBeClickable(By.xpath("//span[normalize-space()='View/Remove Group']"))).click();
-        wait.waitFor(2);
-        List<WebElement> removeGroup = driver.findElements(By.xpath("//*[self::button or self::span][normalize-space()='Remove Group']"));
-        if (!removeGroup.isEmpty() && removeGroup.get(0).isDisplayed() && removeGroup.get(0).isEnabled()) {
-            removeGroup.get(0).click();
-            wait.waitFor(2);
-        }
-        Assert.assertTrue(driver.findElements(By.xpath("//button[normalize-space()='Update Group' or normalize-space()='Remove']"))
-                        .stream().noneMatch(WebElement::isDisplayed),
-                "Group editing remained available for an ordinary transaction");
-        Assert.assertTrue(driver.findElements(By.xpath("//div[@class='notification-message' and contains(.,'Items Removed Successfully')]")).isEmpty(),
-                "Ungrouping succeeded for an ordinary transaction");
-        cashReconPage.refresh();
-        List<String> after = driver.findElements(assetCells).stream().map(cell -> cell.getText().trim()).sorted().toList();
-        Assert.assertTrue(after.contains(ungroupedId), "The selected ungrouped transaction was removed");
-        Assert.assertTrue(after.contains(groupId), "The group was changed or removed");
-        Assert.assertEquals(after, before, "Cash reconciliation records changed despite the invalid selection");
+    @Owner("QA")
+    @Severity(SeverityLevel.CRITICAL)
+    @Feature("Reports")
+    @Story("Generate a consolidated report")
+    @Test(groups = "Prod Issues", description = "Verify the consolidated report is generated after the event completes")
+    public void consolidatedReportIsGenerated() throws Exception {
+        eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
+        LocalDateTime startTime = eventRuleHierarchiesPage.triggerEventAndCaptureStartTime(
+                prop.getProperty("recon_name"), eventRuleHierarchiesPageDTO.getConsolidated_report());
+        eventService.assertLatestEventCompleted(prop.getProperty("recon_id"));
+        LocalDateTime endTime = LocalDateTime.now();
+
+        FileExplorerPage fileExplorerPage = homePage.goToFileExplorer();
+        fileExplorerPage.verifyReportGenerated("autoReport", startTime, endTime);
     }
 
     @Owner("QA")

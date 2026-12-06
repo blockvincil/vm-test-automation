@@ -32,6 +32,7 @@ public class HomePage {
     private final By reconConfiguration = By.xpath("//span[text()='Recon Configuration']/..");
     private final By reconSourceFieldMap = By.xpath("//span[text()='Recon Source Field Map']/..");
     private final By sourceExplorer = By.xpath("//span[text()='Source Explorer']/..");
+    private final By fileExplorer = By.xpath("//span[text()='File Explorer']/..");
     private final By cashItems = By.xpath("//span[text()='Cash Items']/..");
     private final By signOff = By.xpath("//span[text()='Sign Off']/..");
     private final By signOffText = By.xpath("(//div[normalize-space()='Sign Off:'])[last()]");
@@ -41,6 +42,7 @@ public class HomePage {
     private final By reconConfigurationList = By.xpath("//ul[@class='flex-nowrap px-0 nav flex-column nav-tabs']");
     private final By cashItemsDropdown = By.xpath("//select[@name='explorerName']");
     private final By selectSourceDropdown = By.tagName("select");
+    private final By reportsSection = By.xpath("//h5[normalize-space()='Reports']/ancestor::div[@class='card-body']");
     private final By cashBalancesDropdown = By.xpath("//select[@name='explorerName']");
 
 
@@ -107,6 +109,11 @@ public class HomePage {
         waitUtil.waitForElementVisible(selectSourceDropdown, AppConstants.time20);
     }
 
+    private void clickFileExplorer() {
+        waitUtil.waitForElementToBeClickable(fileExplorer, AppConstants.time10).click();
+        waitUtil.waitForElementVisible(reportsSection, AppConstants.time20);
+    }
+
     private void clickCashBalances() {
         waitUtil.waitForElementToBeClickable(cashBalances, AppConstants.time10).click();
         waitUtil.waitForElementVisible(cashBalancesDropdown, AppConstants.time20);
@@ -161,6 +168,15 @@ public class HomePage {
         clickSourceExplorer();
         waitUtil.waitFor(1);
         return new SourceExplorerPage(driver);
+    }
+
+    public FileExplorerPage goToFileExplorer() throws InterruptedException {
+        Allure.step("Navigate to File Explorer dashboard");
+        clickExplorers();
+        waitUtil.waitFor(1);
+        clickFileExplorer();
+        waitUtil.waitFor(1);
+        return new FileExplorerPage(driver);
     }
 
     public CashBalancesPage goToCashBalances() {

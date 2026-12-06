@@ -4,9 +4,12 @@ import com.qa.blocrecon.constants.AppConstants;
 import com.qa.blocrecon.utils.ElementsUtil;
 import com.qa.blocrecon.utils.WaitUtil;
 import io.qameta.allure.Allure;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
+
+import java.time.LocalDateTime;
 
 public class EventRuleHierarchiesPage {
     WebDriver driver;
@@ -95,6 +98,15 @@ public class EventRuleHierarchiesPage {
         searchAndSelectEvent(eventName);
         triggerEvent();
         waitUtil.waitFor(5);
+    }
+
+    @Step("Trigger event {eventName} for reconciliation {reconName}")
+    public LocalDateTime triggerEventAndCaptureStartTime(String reconName, String eventName) {
+        searchAndSelectRecon(reconName);
+        searchAndSelectEvent(eventName);
+        LocalDateTime startTime = LocalDateTime.now();
+        triggerEvent();
+        return startTime;
     }
 
     public void wait(int seconds) {
