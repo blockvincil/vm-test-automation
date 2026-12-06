@@ -93,6 +93,7 @@ public class EventService {
         String finalStatus = waitForEventToFinish(reconId, timeoutSeconds);
 
         if ("Error".equalsIgnoreCase(finalStatus) || "Completed With Error".equalsIgnoreCase(finalStatus)) {
+            System.out.println("Event completed with error status: " + finalStatus + " for reconId: " + reconId);
             return;
         }
 
