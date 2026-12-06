@@ -4,6 +4,7 @@ import com.qa.blocrecon.constants.AppConstants;
 import com.qa.blocrecon.utils.ElementsUtil;
 import com.qa.blocrecon.utils.WaitUtil;
 import io.qameta.allure.Allure;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
@@ -26,8 +27,8 @@ public class SignOffPage {
     private final By signOffDataRows = By.xpath("//div[@class='ag-center-cols-container']//div[@role='row']");
 
 
+    @Step("Select date filter {dateFilterName} in Sign Off dashboard")
     public void selectDateFilter(String dateFilterName) {
-        Allure.step("Select date filter in Sign Off dashboard");
         eleUtil.doSelectByVisibleText(dateFilter, dateFilterName);
         eleUtil.waitForElementToDisappear(signOffDataLoader, AppConstants.time3, AppConstants.time10);
         waitUtil.waitFor(1);

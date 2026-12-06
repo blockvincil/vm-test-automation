@@ -10,6 +10,7 @@ import io.qameta.allure.Step;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.*;
 
 public class GridPage {
@@ -26,6 +27,19 @@ public class GridPage {
     }
 
     private By agGridRows = By.xpath("//div[contains(@class,'ag-center-cols-container')]//div[contains(@class,'ag-row') and @row-index]");
+
+    @Step("Verify grid record {id} has date {expectedDate}")
+    public void verifyRecordDate(String idColumn, String id, String dateColumn, LocalDate expectedDate) {
+        List<Map<String, String>> rows = getGridRawData(Arrays.asList(idColumn, dateColumn));
+        Optional<Map<String, String>> record = rows.stream()
+                .filter(row -> id.equals(row.get(idColumn))).findFirst();
+        if (!record.isPresent()) throw new AssertionError("Record " + id + " not found in the filtered grid");
+        String displayedDate = record.get().get(dateColumn).replace('/', '-');
+        if (!displayedDate.equals(expectedDate.toString()) &&
+                !displayedDate.startsWith(expectedDate + " ") && !displayedDate.startsWith(expectedDate + "T")) {
+            throw new AssertionError("Expected date " + expectedDate + " for " + id + " but found " + displayedDate);
+        }
+    }
 
     /**
      * Adjusts the zoom level of the page to the specified percentage.

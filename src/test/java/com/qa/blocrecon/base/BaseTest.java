@@ -40,7 +40,7 @@ public class BaseTest {
     protected EventService eventService;
 
     
-    @BeforeMethod
+    @BeforeMethod(alwaysRun = true)
     public void setUp() throws SQLException {
 
         // 1. Load config

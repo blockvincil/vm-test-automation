@@ -4,6 +4,7 @@ import com.qa.blocrecon.constants.AppConstants;
 import com.qa.blocrecon.utils.ElementsUtil;
 import com.qa.blocrecon.utils.WaitUtil;
 import io.qameta.allure.Allure;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
@@ -55,8 +56,8 @@ public class CashBalancesPage {
         return eleUtil.getElementsCount(cashBalancesDataRows) > 0;
     }
 
+    @Step("Select date filter {dateFilterName} in Cash Balances dashboard")
     public void selectDateFilter(String dateFilterName) {
-        Allure.step("Select date filter in Cash Balances dashboard");
         eleUtil.doSelectByVisibleText(dateFilter, dateFilterName);
         eleUtil.waitForElementToDisappear(pageLoader, AppConstants.time3, AppConstants.time10);
         eleUtil.waitForElementToDisappear(cashBalancesDataLoader, AppConstants.time3, AppConstants.time10);

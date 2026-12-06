@@ -187,6 +187,8 @@ public class HomePage {
             clickCashReconMainDropdown();
             waitUtil.waitFor(1);
             clickCashBalances();
+            waitUtil.waitFor(1);
+            return new CashBalancesPage(driver);
         }
 
         return new CashBalancesPage(driver);

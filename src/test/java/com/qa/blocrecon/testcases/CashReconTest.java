@@ -1,6 +1,7 @@
 package com.qa.blocrecon.testcases;
 
 import com.qa.blocrecon.base.BaseTest;
+import com.qa.blocrecon.db.DashboardRecordRepository;
 import com.qa.blocrecon.factory.DriverFactory;
 import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.WebDriver;
@@ -39,13 +40,13 @@ public class CashReconTest extends BaseTest {
     private SignOffPage signOffPage;
     private EventRuleHierarchiesPageDTO eventRuleHierarchiesPageDTO;
 
-    @BeforeClass
+    @BeforeClass(alwaysRun = true)
     public void loadTestData() {
         eventRuleHierarchiesPageDTO = JsonDataReader.getEventRuleHierarchiesPageData();
         System.out.println(eventRuleHierarchiesPageDTO);
     }
 
-    @BeforeMethod
+    @BeforeMethod(alwaysRun = true)
     public void loginToApp() {
         loginPage = new LoginPage(driver);
         homePage = loginPage.enterCredentialsAndClickLoginButton(prop.getProperty("username"), prop.getProperty("password"));
@@ -3533,99 +3534,25 @@ public class CashReconTest extends BaseTest {
     @Feature("PROD ISSUES")
     @Story("PROD9 - Date filter issue in cash balances and sign off")
     @Test(priority = 43, groups = "Prod Issues", description = "PROD9 - Date filter issue in cash balances and sign off")
-    public void _PROD4() {
+    public void _PROD4() throws Exception {
+        String batchId = "BAT" + ThreadLocalRandom.current().nextLong(10000000000000000L, 100000000000000000L);
+        String balanceId = "autoSub1_INR_" + batchId + "_" + batchId;
+        String snapshotId = "SP" + ThreadLocalRandom.current().nextLong(100000000000000L, 1000000000000000L);
 
-        String insertRecordIntoBalanceTable =
-                "INSERT INTO public.br_cbalances_autoRecon " +
-                        "(closingbalancedate, balance_id, subaccount, account, currency, " +
-                        "closingbalance, closingbalance_dbcr, balance_created_date, status, " +
-                        "side_name, source_batch_id, bloc_recon_file_sequence_id, fund) " +
-                        "VALUES (CURRENT_DATE, 'autoSub1_INR_BAT20260831365985697_BAT20260831365985697', " +
-                        "'autoSub1', 'AUTO1', 'INR', 3600, 'CR', CURRENT_TIMESTAMP, 'Approved', " +
-                        "'they', 'BAT20260831365985697', 'FILE20260831365985697_0', 'autoFund1');";
-
-        String snapshotId = "SP0000" + ThreadLocalRandom.current().nextInt(10000, 100000);
-
-        String insertSignOffRecord =
-                "INSERT INTO public.st_rec_sign_off " +
-                        "(recon_name, recon_type, sign_off_type, sign_off_date, created_date, " +
-                        "created_by, approved_date, approved_by, snapshot_status, snapshot_id, " +
-                        "status, recon_id, last_modified_date, last_modified_by, fund, " +
-                        "error_description, is_override, validated_by) " +
-                        "VALUES ('autoRecon', 'Cash Recon', 'End Of Day', CURRENT_DATE, " +
-                        "CURRENT_TIMESTAMP, 'teamindia@recon.com', CURRENT_TIMESTAMP, " +
-                        "'murali1@recon.com', 'PROCESSED', '" + snapshotId + "', 'Approved', " +
-                        "'REC20250725000822999', CURRENT_TIMESTAMP, 'murali1@recon.com', " +
-                        "'autoFund1', NULL, NULL, NULL);";
-
-        List<String> requiredColumnsFromCashBalances = Arrays.asList("closingbalancedate");
-        List<String> requiredColumnsFromSignOff = Arrays.asList("sign_off_date");
-
-        queries dbQueries = new queries(dbUtil);
-        String deleteTheCreatedBalanceEntry = "delete from br_cbalances_autoRecon where closingbalancedate = CURRENT_DATE;";
-        String deleteTheCreatedSignoffEntry = "delete from st_rec_sign_off where sign_off_date = CURRENT_DATE;";
-
-        try {
-            dbQueries.executeQuery(insertRecordIntoBalanceTable, "Insert entry with today's date into cash balances table");
+        try (DashboardRecordRepository records = new DashboardRecordRepository(dbUtil)) {
+            records.insertCashBalance(balanceId, batchId);
+            records.insertSignOff(snapshotId, prop.getProperty("recon_name"), prop.getProperty("recon_id"));
+            LocalDate today = records.currentDate();
 
             cashBalancesPage = homePage.goToCashBalances();
             cashBalancesPage.selectRecon(prop.getProperty("recon_name"));
             cashBalancesPage.selectDateFilter("Today");
-
-            boolean isDataPresentInBalancesAfterDateFilter = cashBalancesPage.isCashBalancesDataPresent();
-            if (!isDataPresentInBalancesAfterDateFilter) {
-                softAssert.fail("No records found in Cash Balances after date filter");
-            }
-
             gridPage = new GridPage(driver);
-            gridPage.adjustZoom(15);
-
-            // Get required columns from Cash Balances dashboard
-            List<Map<String, String>> closingBalanceDateFromUi = gridPage.getGridRawData(requiredColumnsFromCashBalances);
-
-            // Debug print
-    //        System.out.println("\n");
-    //        for (Map<String, String> row : gridPage.getGridRawData(requiredColumnsFromCashBalances))
-    //            System.out.println(row);
-
-            // Check if all closing balance dates equal today's date
-            LocalDate today = LocalDate.now();
-            for (Map<String, String> row : closingBalanceDateFromUi) {
-                String dateStr = row.get("cashbalanceclosingbalancedate");
-                LocalDate rowDate = LocalDate.parse(dateStr);
-                if (!rowDate.equals(today)) {
-                    softAssert.fail("Expected all dates to be " + today + ", but found " + rowDate);
-                }
-            }
-
-            dbQueries.executeQuery(insertSignOffRecord, "Insert a record with today's date in signoff table");
+            gridPage.verifyRecordDate("balance_id", balanceId, "closingbalancedate", today);
 
             signOffPage = homePage.goToSignOff();
             signOffPage.selectDateFilter("Today");
-
-            boolean isDataPresentInSignOffAfterDateFilter = signOffPage.signOffDataPresent();
-            if (!isDataPresentInSignOffAfterDateFilter) {
-                softAssert.fail("No records found in Sign Off after Date Filter");
-            }
-
-            gridPage = new GridPage(driver);
-            gridPage.adjustZoom(15);
-
-            // Get required columns from Cash Balances dashboard
-            List<Map<String, String>> signOffDateFromUi = gridPage.getGridRawData(requiredColumnsFromSignOff);
-
-            for (Map<String, String> row : signOffDateFromUi) {
-                String dateStr = row.get("sign_off_date");
-                LocalDate rowDate = LocalDate.parse(dateStr);
-                if (!rowDate.equals(today)) {
-                    softAssert.fail("Expected all dates to be " + today + ", but found " + rowDate);
-                }
-            }
-
-            softAssert.assertAll();
-        } finally {
-            dbQueries.executeQuery(deleteTheCreatedBalanceEntry, "Delete the created entry from cash balances table");
-            dbQueries.executeQuery(deleteTheCreatedSignoffEntry, "Delete the created entry from signoff table");
+            gridPage.verifyRecordDate("snapshot_id", snapshotId, "sign_off_date", today);
         }
 
     }
