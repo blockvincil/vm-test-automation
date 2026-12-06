@@ -28,7 +28,7 @@ public class GridPage {
 
     private By agGridRows = By.xpath("//div[contains(@class,'ag-center-cols-container')]//div[contains(@class,'ag-row') and @row-index]");
 
-    @Step("Verify grid record {id} has date {expectedDate}")
+    @Step("Verify grid record {id} in column {idColumn} has date {expectedDate} in column {dateColumn}")
     public void verifyRecordDate(String idColumn, String id, String dateColumn, LocalDate expectedDate) {
         List<Map<String, String>> rows = getGridRawData(Arrays.asList(idColumn, dateColumn));
         Optional<Map<String, String>> record = rows.stream()
@@ -52,7 +52,7 @@ public class GridPage {
 
     // For fetching source data AND cash items data as it is
     public List<Map<String, String>> getGridRawData(List<String> columns) {
-        Allure.step("Fetch required data from the Grid for validation");
+        Allure.step("Fetch Grid columns " + columns + " for validation");
 
         // 🔹 Adjust zoom level for balances table
         adjustZoom(15);

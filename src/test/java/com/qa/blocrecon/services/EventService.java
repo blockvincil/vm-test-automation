@@ -28,12 +28,12 @@ public class EventService {
      * @param reconId The reconciliation ID to check.
      */
     public void assertLatestEventCompleted(String reconId) {
-        Allure.step("Check if the latest triggered event is completed using DB query");
+        Allure.step("Check if the latest triggered event is completed for reconciliation " + reconId + " using DB query");
         assertLatestEventCompleted(reconId, EXTENDED_TIMEOUT_SEC);
     }
 
     public void assertLatestEventFailedOrCompletedWithError(String reconId) {
-        Allure.step("Check if the latest triggered event has status as Error or Completed with Error using DB query");
+        Allure.step("Check if the latest triggered event has status as Error or Completed with Error for reconciliation " + reconId + " using DB query");
         assertLatestEventFailedOrCompletedWithError(reconId, EXTENDED_TIMEOUT_SEC);
     }
 
@@ -42,7 +42,7 @@ public class EventService {
      * @param reconId The reconciliation ID to check.
      */
     public void assertEventNotRunning(String reconId) {
-        Allure.step("Check if the latest triggered event is not in running state");
+        Allure.step("Check if the latest triggered event is not in running state for reconciliation " + reconId);
         assertEventNotRunning(reconId, AppConstants.time10);
     }
 

@@ -45,7 +45,7 @@ public class SourceExplorerPage {
      * @param sourceName The name of the source to select.
      */
     public void selectSource(String sourceName) {
-        Allure.step("Select a source");
+        Allure.step("Select source " + sourceName);
         eleUtil.doSelectByVisibleText(selectSourceDropdown, sourceName);
         eleUtil.waitForElementToDisappear(pageLoader, AppConstants.time3, AppConstants.time10);
         eleUtil.waitForElementToDisappear(sourceDataLoader, AppConstants.time3, AppConstants.time10);

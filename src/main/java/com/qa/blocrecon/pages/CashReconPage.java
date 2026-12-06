@@ -103,7 +103,7 @@ public class CashReconPage {
     /****************************************************** Methods ***************************************************/
 
     public void selectRecon(String reconName) {
-        Allure.step("Select recon on Cash Items dashboard");
+        Allure.step("Select recon " + reconName + " on Cash Recon dashboard");
         eleUtil.doSelectByVisibleText(cashReconDropdown, reconName);
         eleUtil.waitForElementToDisappear(pageLoader, AppConstants.time3, AppConstants.time10);
         eleUtil.waitForElementToDisappear(cashReconDataLoader, AppConstants.time3, AppConstants.time10);
@@ -117,7 +117,7 @@ public class CashReconPage {
     }
 
     private int filterByMatchStatus(String status) {
-        Allure.step("Filter by match status='UNMATCHED'");
+        Allure.step("Filter by match status='" + status + "'");
         eleUtil.doSendKeys(matchStatusFilterBox, status, AppConstants.time5);
         waitUtil.waitFor(3);
         return eleUtil.getElementsCount(cashItemsDataRows);
@@ -289,7 +289,7 @@ public class CashReconPage {
                 "Ungrouping succeeded for an ordinary transaction");
     }
 
-    @Step("Refresh and verify the group and ungrouped transaction are unchanged")
+    @Step("Refresh and verify group {groupId} and ungrouped transaction {ungroupedId} are unchanged")
     private void verifyRecordsUnchangedAfterUngrouping(List<String> before, String ungroupedId, String groupId) {
         refresh();
         List<String> after = driver.findElements(assetCells).stream().map(cell -> cell.getText().trim()).sorted().toList();
@@ -347,7 +347,7 @@ public class CashReconPage {
         uiWait.until(ExpectedConditions.elementToBeClickable(normalizedSubmitButton)).click();
     }
 
-    @Step("Verify both records retain the created exception and its details")
+    @Step("Verify records {firstAssetId} and {secondAssetId} retain exception {exceptionId} and its details")
     private void verifyExceptionOnBothRecords(String firstAssetId, String secondAssetId, String exceptionId,
                                               String exceptionName, String label, String comment) {
         require(assertExceptionRow(firstAssetId, exceptionName, label, comment).equals(exceptionId),

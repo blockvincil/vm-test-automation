@@ -111,7 +111,7 @@ public class CashItemsPage {
      * @param reconName The name of the reconciliation to select.
      */
     public void selectRecon(String reconName) {
-        Allure.step("Select recon on Cash Items dashboard");
+        Allure.step("Select recon " + reconName + " on Cash Items dashboard");
         eleUtil.doSelectByVisibleText(cashItemsDropdown, reconName);
         eleUtil.waitForElementToDisappear(pageLoader, AppConstants.time3, AppConstants.time10);
         eleUtil.waitForElementToDisappear(cashItemsDataLoader, AppConstants.time3, AppConstants.time10);
@@ -119,7 +119,7 @@ public class CashItemsPage {
     }
 
     public String selectAndTriggerApi(String templateName) {
-        Allure.step("Select and trigger API on Cash Items dashboard");
+        Allure.step("Select and trigger API template " + templateName + " on Cash Items dashboard");
         eleUtil.doClick(apiCallButton, AppConstants.time10);
         waitUtil.waitFor(2);
         eleUtil.doSelectByVisibleText(apiTemplateSelectionDropdown, templateName);

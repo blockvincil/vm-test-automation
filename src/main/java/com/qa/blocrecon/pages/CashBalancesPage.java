@@ -39,7 +39,7 @@ public class CashBalancesPage {
 
 
     public void selectRecon(String reconName) {
-        Allure.step("Select recon in Cash Balances dashboard");
+        Allure.step("Select recon " + reconName + " in Cash Balances dashboard");
         waitUtil.waitFor(3);
         waitUtil.waitForElementToBeReady(cashBalancesDropdown, AppConstants.time10);
         waitUtil.waitFor(3);

@@ -86,14 +86,14 @@ public class EventRuleHierarchiesPage {
      @param eventName The name of the event to trigger.
      */
     public void searchReconAndTriggerEvent(String reconName, String eventName) {
-        Allure.step("Search for a recon and trigger the specified event");
+        Allure.step("Search for recon " + reconName + " and trigger event " + eventName);
         searchAndSelectRecon(reconName);
         selectEventAndTrigger(eventName);
         waitUtil.waitFor(5);
     }
 
     public void selectReconAndEventAndTrigger(String reconName, String eventName) {
-        Allure.step("Search for a recon, search for an event and trigger the specified event");
+        Allure.step("Search for recon " + reconName + ", search for event " + eventName + " and trigger it");
         searchAndSelectRecon(reconName);
         searchAndSelectEvent(eventName);
         triggerEvent();

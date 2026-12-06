@@ -52,7 +52,7 @@ public class ReconSourceFieldMapPage {
     }
 
     public void selectReconAndSource(String reconName, String sourceName) {
-        Allure.step("Search for a recon and select a source");
+        Allure.step("Search for recon " + reconName + " and select source " + sourceName);
         searchAndSelectRecon(reconName);
         searchAndSelectSource(sourceName);
         waitUtil.waitFor(3);
