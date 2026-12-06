@@ -46,17 +46,6 @@ public class TestListener implements ITestListener, IInvokedMethodListener {
             } catch (Exception e) {
                 System.err.println("Failed to capture page URL: " + e.getMessage());
             }
-
-            // Test Name
-            Allure.addAttachment("Test Name", result.getName());
-
-            // Exception
-            if (result.getThrowable() != null) {
-                Allure.addAttachment(
-                        "Exception",
-                        result.getThrowable().toString()
-                );
-            }
         }
     }
 
