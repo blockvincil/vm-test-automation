@@ -1,31 +1,25 @@
 package utils;
 
-import io.qameta.allure.Attachment;
+import io.qameta.allure.Allure;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 
+import java.io.ByteArrayInputStream;
+
 public class ScreenshotUtil {
 
-    @Attachment(value = "Failure Screenshot", type = "image/png")
-    public static byte[] attachScreenshot(WebDriver driver) {
+    public static void attachScreenshot(WebDriver driver) {
         try {
             if (driver == null) {
                 System.err.println("Driver is null, cannot capture screenshot");
-                return new byte[0];
+                return;
             }
 
-            String currentUrl = driver.getCurrentUrl();
-            if (currentUrl == null || currentUrl.isEmpty()) {
-                System.err.println("Driver session is invalid, cannot capture screenshot");
-                return new byte[0];
-            }
-
-            return ((TakesScreenshot) driver)
-                    .getScreenshotAs(OutputType.BYTES);
+            byte[] screenshot = ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
+            Allure.addAttachment("Failure Screenshot", "image/png", new ByteArrayInputStream(screenshot), ".png");
         } catch (Exception e) {
             System.err.println("Failed to capture screenshot: " + e.getMessage());
-            return new byte[0];
         }
     }
 }

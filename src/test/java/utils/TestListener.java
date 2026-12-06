@@ -3,10 +3,12 @@ package utils;
 import com.qa.blocrecon.base.BaseTest;
 import io.qameta.allure.Allure;
 import org.openqa.selenium.WebDriver;
+import org.testng.IInvokedMethod;
+import org.testng.IInvokedMethodListener;
 import org.testng.ITestListener;
 import org.testng.ITestResult;
 
-public class TestListener implements ITestListener {
+public class TestListener implements ITestListener, IInvokedMethodListener {
 
     // Attach Excel whenever the test starts
     @Override
@@ -27,6 +29,9 @@ public class TestListener implements ITestListener {
 
         System.out.println("LISTENER TRIGGERED");
 
+        if (!(result.getInstance() instanceof BaseTest)) {
+            return;
+        }
         BaseTest testClass = (BaseTest) result.getInstance();
         WebDriver driver = testClass.getDriver();
 
@@ -36,7 +41,11 @@ public class TestListener implements ITestListener {
             ScreenshotUtil.attachScreenshot(driver);
 
             // Page URL
-            Allure.addAttachment("Page URL", driver.getCurrentUrl());
+            try {
+                Allure.addAttachment("Page URL", driver.getCurrentUrl());
+            } catch (Exception e) {
+                System.err.println("Failed to capture page URL: " + e.getMessage());
+            }
 
             // Test Name
             Allure.addAttachment("Test Name", result.getName());
@@ -52,17 +61,9 @@ public class TestListener implements ITestListener {
     }
 
     @Override
-    public void onTestFailure(ITestResult result) {
-        capture(result);
-    }
-
-    @Override
-    public void onTestSkipped(ITestResult result) {
-        capture(result);
-    }
-
-    @Override
-    public void onTestFailedWithTimeout(ITestResult result) {
-        capture(result);
+    public void afterInvocation(IInvokedMethod method, ITestResult result) {
+        if (method.isTestMethod() && result.getStatus() == ITestResult.FAILURE) {
+            capture(result);
+        }
     }
 }
