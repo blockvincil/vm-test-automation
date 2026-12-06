@@ -3496,8 +3496,8 @@ public class CashReconTest extends BaseTest {
     @Owner("QA")
     @Severity(SeverityLevel.CRITICAL)
     @Feature("PROD ISSUES")
-    @Story("Exception processing for descriptions containing an apostrophe")
-    @Test(groups = "Prod Issues", description = "Create and add to an exception for cash records containing apostrophes")
+    @Story("PROD38 - Exception processing for descriptions containing an apostrophe")
+    @Test(groups = "Prod Issues", description = "PROD38 - Create and add to an exception for cash records containing apostrophes")
     public void exceptionProcessingForDescriptionsWithApostrophes() throws Exception {
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
         eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
@@ -3514,9 +3514,9 @@ public class CashReconTest extends BaseTest {
 
     @Owner("QA")
     @Severity(SeverityLevel.CRITICAL)
-    @Feature("Reports")
-    @Story("Generate a consolidated report")
-    @Test(groups = "Prod Issues", description = "Verify the consolidated report is generated after the event completes")
+    @Feature("PROD ISSUES")
+    @Story("PROD28 - Generate a consolidated report")
+    @Test(groups = "Prod Issues", description = "PROD28 - Verify the consolidated report is generated after the event completes")
     public void consolidatedReportIsGenerated() throws Exception {
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
         LocalDateTime startTime = eventRuleHierarchiesPage.triggerEventAndCaptureStartTime(
