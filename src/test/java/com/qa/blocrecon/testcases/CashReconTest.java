@@ -3479,59 +3479,6 @@ public class CashReconTest extends BaseTest {
     @Owner("QA")
     @Severity(SeverityLevel.CRITICAL)
     @Feature("PROD ISSUES")
-    @Story("PROD32 - Ungrouping is blocked when the selected record is not a group")
-    @Test(groups = "Prod Issues", description = "PROD32 - Right-clicking a group must not ungroup a selected ordinary transaction")
-    public void ungroupingIsBlockedForSelectedUngroupedTransaction() throws Exception {
-        eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
-                prop.getProperty("recon_name"), eventRuleHierarchiesPageDTO.getprod_group_issue());
-        eventService.assertLatestEventCompleted(prop.getProperty("recon_id"));
-
-        cashReconPage = homePage.goToCashRecon();
-        cashReconPage.selectRecon(prop.getProperty("recon_name"));
-        gridPage = new GridPage(driver);
-        gridPage.adjustZoom(15);
-        cashReconPage.verifyUngroupingBlockedForSelectedTransaction();
-    }
-
-    @Owner("QA")
-    @Severity(SeverityLevel.CRITICAL)
-    @Feature("PROD ISSUES")
-    @Story("PROD38 - Exception processing for descriptions containing an apostrophe")
-    @Test(groups = "Prod Issues", description = "PROD38 - Create and add to an exception for cash records containing apostrophes")
-    public void exceptionProcessingForDescriptionsWithApostrophes() throws Exception {
-        eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
-                prop.getProperty("recon_name"), eventRuleHierarchiesPageDTO.getBloc1448());
-        eventService.assertLatestEventCompleted(prop.getProperty("recon_id"));
-
-        cashReconPage = homePage.goToCashRecon();
-        cashReconPage.selectRecon(prop.getProperty("recon_name"));
-        Assert.assertTrue(cashReconPage.isCashReconDataPresent(), "Cash Recon has no records");
-        gridPage = new GridPage(driver);
-        gridPage.adjustZoom(15);
-        cashReconPage.verifyExceptionProcessingForApostrophes();
-    }
-
-    @Owner("QA")
-    @Severity(SeverityLevel.CRITICAL)
-    @Feature("PROD ISSUES")
-    @Story("PROD28 - Generate a consolidated report")
-    @Test(groups = "Prod Issues", description = "PROD28 - Verify the consolidated report is generated after the event completes")
-    public void consolidatedReportIsGenerated() throws Exception {
-        eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
-        LocalDateTime startTime = eventRuleHierarchiesPage.triggerEventAndCaptureStartTime(
-                prop.getProperty("recon_name"), eventRuleHierarchiesPageDTO.getConsolidated_report());
-        eventService.assertLatestEventCompleted(prop.getProperty("recon_id"));
-        LocalDateTime endTime = LocalDateTime.now();
-
-        FileExplorerPage fileExplorerPage = homePage.goToFileExplorer();
-        fileExplorerPage.verifyReportGenerated("autoReport", startTime, endTime);
-    }
-
-    @Owner("QA")
-    @Severity(SeverityLevel.CRITICAL)
-    @Feature("PROD ISSUES")
     @Story("PROD9 - Date filter issue in cash balances and sign off")
     @Test(priority = 43, groups = "Prod Issues", description = "PROD9 - Date filter issue in cash balances and sign off")
     public void _PROD4() throws Exception {
@@ -3895,6 +3842,59 @@ public class CashReconTest extends BaseTest {
                 "Source data validation failed:\n" + String.join("\n", comparisonErrors2));
 
         softAssert.assertAll();
+    }
+
+    @Owner("QA")
+    @Severity(SeverityLevel.CRITICAL)
+    @Feature("PROD ISSUES")
+    @Story("PROD32 - Ungrouping is blocked when the selected record is not a group")
+    @Test(priority = 48, groups = "Prod Issues", description = "PROD32 - Right-clicking a group must not ungroup a selected ordinary transaction")
+    public void ungroupingIsBlockedForSelectedUngroupedTransaction() throws Exception {
+        eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
+        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+                prop.getProperty("recon_name"), eventRuleHierarchiesPageDTO.getprod_group_issue());
+        eventService.assertLatestEventCompleted(prop.getProperty("recon_id"));
+
+        cashReconPage = homePage.goToCashRecon();
+        cashReconPage.selectRecon(prop.getProperty("recon_name"));
+        gridPage = new GridPage(driver);
+        gridPage.adjustZoom(15);
+        cashReconPage.verifyUngroupingBlockedForSelectedTransaction();
+    }
+
+    @Owner("QA")
+    @Severity(SeverityLevel.CRITICAL)
+    @Feature("PROD ISSUES")
+    @Story("PROD28 - Generate a consolidated report")
+    @Test(priority = 49, groups = "Prod Issues", description = "PROD28 - Verify the consolidated report is generated after the event completes")
+    public void consolidatedReportIsGenerated() throws Exception {
+        eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
+        LocalDateTime startTime = eventRuleHierarchiesPage.triggerEventAndCaptureStartTime(
+                prop.getProperty("recon_name"), eventRuleHierarchiesPageDTO.getConsolidated_report());
+        eventService.assertLatestEventCompleted(prop.getProperty("recon_id"));
+        LocalDateTime endTime = LocalDateTime.now();
+
+        FileExplorerPage fileExplorerPage = homePage.goToFileExplorer();
+        fileExplorerPage.verifyReportGenerated("autoReport", startTime, endTime);
+    }
+
+    @Owner("QA")
+    @Severity(SeverityLevel.CRITICAL)
+    @Feature("PROD ISSUES")
+    @Story("PROD38 - Exception processing for descriptions containing an apostrophe")
+    @Test(priority = 50, groups = "Prod Issues", description = "PROD38 - Create and add to an exception for cash records containing apostrophes")
+    public void exceptionProcessingForDescriptionsWithApostrophes() throws Exception {
+        eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
+        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+                prop.getProperty("recon_name"), eventRuleHierarchiesPageDTO.getBloc1448());
+        eventService.assertLatestEventCompleted(prop.getProperty("recon_id"));
+
+        cashReconPage = homePage.goToCashRecon();
+        cashReconPage.selectRecon(prop.getProperty("recon_name"));
+        Assert.assertTrue(cashReconPage.isCashReconDataPresent(), "Cash Recon has no records");
+        gridPage = new GridPage(driver);
+        gridPage.adjustZoom(15);
+        cashReconPage.verifyExceptionProcessingForApostrophes();
     }
 
 }
