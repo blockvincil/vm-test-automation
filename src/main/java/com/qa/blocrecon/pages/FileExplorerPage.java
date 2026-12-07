@@ -52,7 +52,13 @@ public class FileExplorerPage {
                         java.util.stream.Stream.iterate(firstMinute, minute -> minute.plusMinutes(1))
                             .limit(ChronoUnit.MINUTES.between(firstMinute, lastMinute) + 1)
                             .anyMatch(minute -> d.findElements(reportEntry(reportPrefix + minute.format(REPORT_MINUTE)))
-                                    .stream().anyMatch(entry -> entry.isDisplayed())));
+                                    .stream().anyMatch(entry -> {
+                                        if (entry.isDisplayed()) {
+                                            System.out.println("Report found: " + entry.getText());
+                                            return true;
+                                        }
+                                        return false;
+                                    })));
         } catch (TimeoutException e) {
             throw new AssertionError("No report beginning with " + reportPrefix
                     + " was found between " + firstMinute + " and " + lastMinute + " server time", e);

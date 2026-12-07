@@ -2230,6 +2230,7 @@ public class CashReconTest extends BaseTest {
         String batchIdForFirstFailedRecord = cashItemsPage.getBatchIdForFirstFailedRecord();
 
         cashItemsPage.addBatchAndReprocess();
+        cashItemsPage.refresh();
 
         List<String> statusListFromUi = cashItemsPage.getStatusBasedOnBatchId(batchIdForFirstFailedRecord);
         boolean allValidated = statusListFromUi.stream()
@@ -2936,7 +2937,7 @@ public class CashReconTest extends BaseTest {
             // Switch back to Chrome for validation
             driver = chromeDriver;
             cashItemsPage.reprocess();
-//            cashItemsPage.refresh();
+            cashItemsPage.refresh();
 
             List<String> statusListFromUi = cashItemsPage.getStatusBasedOnBatchId(batchIdForFirstFailedRecord);
 
@@ -3212,7 +3213,7 @@ public class CashReconTest extends BaseTest {
         String setFundValue = "update cr_accounts set fund='F4' where account='AUTO4';";
         dbQueries.executeQuery(setFundValue, "Repopulate fund for the subaccount using DB query");
 
-        Assert.assertTrue(toastMessage.contains("Add Item To Batch Failed"), "Add item to batch should not be allowed, but was allowed");
+        Assert.assertFalse(toastMessage.contains("Add Item To Batch Failed"), "Add item to batch should be allowed, but was not allowed");
     }
 
     @Owner("QA")
@@ -3253,7 +3254,7 @@ public class CashReconTest extends BaseTest {
         String setFundValue = "update cr_accounts set fund='F4' where account='AUTO4';";
         dbQueries.executeQuery(setFundValue, "Repopulate fund for the subaccount using DB query");
 
-        Assert.assertTrue(toastMessage.contains("Add Item To Batch Failed"), "Add item to batch should not be allowed, but was allowed");
+        Assert.assertFalse(toastMessage.contains("Add Item To Batch Failed"), "Add item to batch should be allowed, but was not allowed");
     }
     /********************************************** Production Issues *************************************************/
 

@@ -80,11 +80,11 @@ public class CashItemsPage {
 
     public void reprocess() {
         Allure.step("Reprocess");
+        waitUtil.waitFor(3);
         eleUtil.doClick(reprocessButton, AppConstants.time10);
         eleUtil.waitForElementToDisappear(pageLoader, AppConstants.time3, AppConstants.time10);
         eleUtil.waitForElementToDisappear(cashItemsDataLoader, AppConstants.time3, AppConstants.time10);
-        waitUtil.waitFor(2);
-
+        waitUtil.waitFor(3);
     }
 
     public void waitFor(int seconds) {
@@ -186,8 +186,8 @@ public class CashItemsPage {
         eleUtil.doClick(approveOrRejectButton);
         eleUtil.doClick(approveButton, AppConstants.time10);
 //        eleUtil.waitForElementToDisappear(pageLoader, AppConstants.time3, AppConstants.time10);
-        eleUtil.waitForElementToDisappear(cashItemsDataLoader, AppConstants.time3, AppConstants.time10);
-        waitUtil.waitFor(5);
+//        eleUtil.waitForElementToDisappear(cashItemsDataLoader, AppConstants.time3, AppConstants.time10);
+        waitUtil.waitFor(10);
 //        System.out.println("Ignore item done");
     }
 
