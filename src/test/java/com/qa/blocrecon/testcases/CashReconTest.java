@@ -1422,17 +1422,11 @@ public class CashReconTest extends BaseTest {
     @Severity(SeverityLevel.CRITICAL)
     @Feature("Cash Items")
     @Story("Importing invalid data from two batches")
-    @Test(priority = 19, groups = "Cash Items", description = "3i (Expected failure) - Duplicate batches identified")
+    @Test(priority = 19, groups = "Cash Items", description = "3i - Duplicate batches identified")
     public void _3i() throws Exception {
 
         FileAttachmentUtil.attachCsv("dataFiles/csvFiles/duplicateBatchIdentifiedWithStatus1.csv");
         FileAttachmentUtil.attachCsv("dataFiles/csvFiles/duplicateBatchIdentifiedWithStatus2.csv");
-
-        boolean isBugStillPresent = false;
-
-        if (isBugStillPresent) {
-            throw new SkipException("Skipping due to known bug");
-        }
 
         // 0. Define the list of required columns required for validation
         List<String> requiredColumns = Arrays.asList("subaccount", "currency", "db_cr", "amount", "openingbalance",
