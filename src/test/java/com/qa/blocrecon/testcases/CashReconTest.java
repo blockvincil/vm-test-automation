@@ -3175,7 +3175,7 @@ public class CashReconTest extends BaseTest {
     @Severity(SeverityLevel.CRITICAL)
     @Feature("Cash Items")
     @Story("Check right click actions for certain failure messages")
-    @Test(priority = 38, groups = "Cash Items", description = "8d - When there is no Fund and Fund Group, Add Item to Batch should not be allowed")
+    @Test(priority = 38, groups = "Cash Items", description = "8d - Even when there is no Fund and Fund Group, Add Item to Batch should be allowed")
     public void _8d() throws Exception {
 
         FileAttachmentUtil.attachExcel("dataFiles/case8/8d.xlsx");
@@ -3214,7 +3214,7 @@ public class CashReconTest extends BaseTest {
     @Severity(SeverityLevel.CRITICAL)
     @Feature("Cash Items")
     @Story("Check right click actions for certain failure messages")
-    @Test(priority = 39, groups = "Cash Items", description = "8e - When there is no Fund and Fund Group, Add Batch should not be allowed")
+    @Test(priority = 39, groups = "Cash Items", description = "8e - Even when there is no Fund and Fund Group, Add Batch should be allowed")
     public void _8e() throws Exception {
 
         FileAttachmentUtil.attachExcel("dataFiles/case8/8e_1.xlsx");
