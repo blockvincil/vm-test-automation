@@ -4,6 +4,7 @@ import com.qa.blocrecon.constants.AppConstants;
 import com.qa.blocrecon.utils.ElementsUtil;
 import com.qa.blocrecon.utils.WaitUtil;
 import io.qameta.allure.Allure;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
@@ -67,6 +68,7 @@ public class LoginPage {
      * @param password The password to enter.
      * @return The HomePage object.
      */
+    @Step("Login to Edge browser for checker approval")
     public HomePage enterCredentialsAndClickLoginButton(String username, String password) {
         Allure.step("Enter username, password and login");
         enterUsername(username);

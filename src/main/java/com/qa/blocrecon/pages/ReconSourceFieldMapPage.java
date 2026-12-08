@@ -4,6 +4,7 @@ import com.qa.blocrecon.constants.AppConstants;
 import com.qa.blocrecon.utils.ElementsUtil;
 import com.qa.blocrecon.utils.WaitUtil;
 import io.qameta.allure.Allure;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
@@ -58,6 +59,7 @@ public class ReconSourceFieldMapPage {
         waitUtil.waitFor(3);
     }
 
+    @Step("Verify that {fieldName} is present")
     public String verifyFieldInMapping(String fieldName) {
         try {
             waitUtil.waitForElementVisible(reconFieldInMapping(fieldName), AppConstants.time10);

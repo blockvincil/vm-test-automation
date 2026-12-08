@@ -3,6 +3,8 @@ package com.qa.blocrecon.pages;
 import com.qa.blocrecon.constants.AppConstants;
 import com.qa.blocrecon.utils.ElementsUtil;
 import com.qa.blocrecon.utils.WaitUtil;
+import io.qameta.allure.Allure;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
@@ -51,6 +53,7 @@ public class ReconConfigurationPage {
         waitUtil.waitForElementVisible(makerActionNeededToast, AppConstants.time10);
     }
 
+    @Step("Add new field {fieldName} for {reconName} recon")
     public void createNewFieldForRecon(String reconName, String fieldName) {
         searchAndSelectRecon(reconName);
         createNewField(fieldName);
@@ -63,6 +66,7 @@ public class ReconConfigurationPage {
         waitUtil.waitForElementVisible(approvedSuccessfullyToast, AppConstants.time10);
     }
 
+    @Step("Select {reconName} and approve the latest action")
     public void selectReconAndApproveChanges(String reconName) {
         searchAndSelectRecon(reconName);
         approveLatestPendingApproval();
