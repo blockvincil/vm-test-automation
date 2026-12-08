@@ -130,7 +130,7 @@ public class CashItemsPage {
 //        eleUtil.doSelectByVisibleText(apiTemplateDropdown, templateName);
 //        eleUtil.doClick(apiFundCheckbox);
         eleUtil.doClick(apiTriggerButton);
-        eleUtil.waitForElementToDisappear(pageLoader, AppConstants.time3, AppConstants.time10);
+//        eleUtil.waitForElementToDisappear(pageLoader, AppConstants.time3, AppConstants.time10);
 //        eleUtil.waitForElementToDisappear(cashItemsDataLoader, AppConstants.time3, AppConstants.time10);
         return eleUtil.doGetText(toastMessage, AppConstants.time20);
     }

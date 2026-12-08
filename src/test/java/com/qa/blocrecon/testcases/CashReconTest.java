@@ -3332,6 +3332,7 @@ public class CashReconTest extends BaseTest {
         cashItemsPage.waitFor(5);
 
         cashItemsPage.reprocess();
+        cashItemsPage.refresh();
 
         InputStream is1 = getClass()
                 .getClassLoader()
