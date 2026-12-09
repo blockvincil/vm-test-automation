@@ -19,6 +19,10 @@ public class EventService {
         this.repository = repository;
     }
 
+    public void clearLatestEventLockIfNeeded(String reconName) {
+        repository.clearLatestEventLockIfNeeded(reconName);
+    }
+
     /* ======================================================
        PUBLIC VERIFICATION METHODS (used by test cases)
        ====================================================== */

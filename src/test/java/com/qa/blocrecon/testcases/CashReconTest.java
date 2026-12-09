@@ -53,6 +53,16 @@ public class CashReconTest extends BaseTest {
         homePage.disableResponsiveSidebar();
     }
 
+    private void triggerEvent(String reconName, String eventName) {
+        eventService.clearLatestEventLockIfNeeded(reconName);
+        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(reconName, eventName);
+    }
+
+    private LocalDateTime triggerEventAndCaptureStartTime(String reconName, String eventName) {
+        eventService.clearLatestEventLockIfNeeded(reconName);
+        return eventRuleHierarchiesPage.triggerEventAndCaptureStartTime(reconName, eventName);
+    }
+
     private final Map<String, String> cashDashboardsColumnKeyMapping = Map.ofEntries(
             Map.entry("account", "Account"),
             Map.entry("status", "Status"),
@@ -123,7 +133,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getImportData()
         );
@@ -192,7 +202,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getImportData()
         );
@@ -264,7 +274,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getImportData()
         );
@@ -327,7 +337,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB1_openingClosingInconsistent()
         );
@@ -400,7 +410,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB1_openingClosingInconsistent()
         );
@@ -463,7 +473,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB1_openingClosingInconsistent()
         );
@@ -527,7 +537,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB1_balanceMissingOrInconsistent()
         );
@@ -591,7 +601,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB1_missingMandatoryFields()
         );
@@ -655,7 +665,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB1_accountMappingNotFound()
         );
@@ -719,7 +729,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB1_failedInTransformation()
         );
@@ -783,7 +793,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB2_openingClosingInconsistent()
         );
@@ -881,7 +891,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB2_openingClosingInconsistent()
         );
@@ -946,7 +956,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB2_openingClosingInconsistent()
         );
@@ -1028,7 +1038,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB2_openingInconsistentWithLastClosing()
         );
@@ -1110,7 +1120,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB2_balanceMissingOrInconsistent()
         );
@@ -1191,7 +1201,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB2_missingMandatoryFields()
         );
@@ -1273,7 +1283,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB2_accountMappingNotFound()
         );
@@ -1355,7 +1365,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB2_failedInTransformation()
         );
@@ -1436,7 +1446,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB2_duplicateBatchIdentified()
         );
@@ -1522,7 +1532,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getCase_4a()
         );
@@ -1590,7 +1600,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getCase_4b()
         );
@@ -1658,7 +1668,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getCase_4d()
         );
@@ -1726,7 +1736,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getCase_4e()
         );
@@ -1794,7 +1804,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB1_balanceMissingOrInconsistent()
         );
@@ -1872,7 +1882,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB1_balanceMissingOrInconsistent()
         );
@@ -1950,7 +1960,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB1_balanceMissingOrInconsistent()
         );
@@ -2030,7 +2040,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getCase_7f()
         );
@@ -2082,7 +2092,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB1_balanceMissingOrInconsistent()
         );
@@ -2157,7 +2167,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB2_openingInconsistentWithLastClosing()
         );
@@ -2255,7 +2265,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getCase_7i()
         );
@@ -2323,7 +2333,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("mc_recon_name"),
                 eventRuleHierarchiesPageDTO.getB1_balanceMissingOrInconsistent()
         );
@@ -2434,7 +2444,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("mc_recon_name"),
                 eventRuleHierarchiesPageDTO.getB1_balanceMissingOrInconsistent()
         );
@@ -2543,7 +2553,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("mc_recon_name"),
                 eventRuleHierarchiesPageDTO.getB1_balanceMissingOrInconsistent()
         );
@@ -2651,7 +2661,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("mc_recon_name"),
                 eventRuleHierarchiesPageDTO.getCase_7f()
         );
@@ -2734,7 +2744,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("mc_recon_name"),
                 eventRuleHierarchiesPageDTO.getB1_balanceMissingOrInconsistent()
         );
@@ -2839,7 +2849,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("mc_recon_name"),
                 eventRuleHierarchiesPageDTO.getB2_openingInconsistentWithLastClosing()
         );
@@ -2973,7 +2983,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("mc_recon_name"),
                 eventRuleHierarchiesPageDTO.getCase_7i()
         );
@@ -3055,7 +3065,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB1_openingClosingInconsistent()
         );
@@ -3098,7 +3108,7 @@ public class CashReconTest extends BaseTest {
 
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB2_openingInconsistentWithLastClosing()
         );
@@ -3140,7 +3150,7 @@ public class CashReconTest extends BaseTest {
 
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getB1_balanceMissingOrInconsistent()
         );
@@ -3187,7 +3197,7 @@ public class CashReconTest extends BaseTest {
 
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getCase_8d()
         );
@@ -3227,7 +3237,7 @@ public class CashReconTest extends BaseTest {
 
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getCase_8e()
         );
@@ -3281,7 +3291,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getProd1()
         );
@@ -3372,7 +3382,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getLe_import()
         );
@@ -3441,7 +3451,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getprod_group_issue()
         );
@@ -3515,7 +3525,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("ss_recon2"),
                 eventRuleHierarchiesPageDTO.getSplitCash2Purge()
         );
@@ -3525,7 +3535,7 @@ public class CashReconTest extends BaseTest {
                 prop.getProperty("ss_recon2_id")
         );
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("ss_recon1"),
                 eventRuleHierarchiesPageDTO.getSplitSourceSingle()
         );
@@ -3535,7 +3545,7 @@ public class CashReconTest extends BaseTest {
                 prop.getProperty("ss_recon1_id")
         );
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("ss_recon1"),
                 eventRuleHierarchiesPageDTO.getSplitSourceMultiple()
         );
@@ -3560,7 +3570,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getProd6()
         );
@@ -3636,17 +3646,17 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("ppr1"),
                 eventRuleHierarchiesPageDTO.getPPR1_import()
         );
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("ppr2"),
                 eventRuleHierarchiesPageDTO.getPPR2_import()
         );
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("ppr3"),
                 eventRuleHierarchiesPageDTO.getPPR3_import()
         );
@@ -3726,7 +3736,7 @@ public class CashReconTest extends BaseTest {
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getCompareSourceImport1()
         );
@@ -3775,7 +3785,7 @@ public class CashReconTest extends BaseTest {
 
         homePage.goToEventRuleHierarchies();
 
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"),
                 eventRuleHierarchiesPageDTO.getCompareSourceImport2()
         );
@@ -3847,7 +3857,7 @@ public class CashReconTest extends BaseTest {
     @Test(priority = 48, groups = "Prod Issues", description = "PROD32 - Right-clicking a group must not ungroup a selected ordinary transaction")
     public void ungroupingIsBlockedForSelectedUngroupedTransaction() throws Exception {
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"), eventRuleHierarchiesPageDTO.getprod_group_issue());
         eventService.assertLatestEventCompleted(prop.getProperty("recon_id"));
 
@@ -3865,7 +3875,7 @@ public class CashReconTest extends BaseTest {
     @Test(priority = 49, groups = "Prod Issues", description = "PROD28 - Verify the consolidated report is generated after the event completes")
     public void consolidatedReportIsGenerated() throws Exception {
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
-        LocalDateTime startTime = eventRuleHierarchiesPage.triggerEventAndCaptureStartTime(
+        LocalDateTime startTime = triggerEventAndCaptureStartTime(
                 prop.getProperty("recon_name"), eventRuleHierarchiesPageDTO.getConsolidated_report());
         eventService.assertLatestEventCompleted(prop.getProperty("recon_id"));
         LocalDateTime endTime = LocalDateTime.now();
@@ -3881,7 +3891,7 @@ public class CashReconTest extends BaseTest {
     @Test(priority = 50, groups = "Prod Issues", description = "PROD38 - Create and add to an exception for cash records containing apostrophes")
     public void exceptionProcessingForDescriptionsWithApostrophes() throws Exception {
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
-        eventRuleHierarchiesPage.selectReconAndEventAndTrigger(
+        triggerEvent(
                 prop.getProperty("recon_name"), eventRuleHierarchiesPageDTO.getBloc1448());
         eventService.assertLatestEventCompleted(prop.getProperty("recon_id"));
 

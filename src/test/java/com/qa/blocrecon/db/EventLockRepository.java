@@ -1,6 +1,7 @@
 package com.qa.blocrecon.db;
 
 import com.qa.blocrecon.utils.DatabaseUtil;
+import io.qameta.allure.Step;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -12,6 +13,40 @@ public class EventLockRepository {
 
     public EventLockRepository(DatabaseUtil dbUtil) {
         this.dbUtil = dbUtil;
+    }
+
+    @Step("Check and clear the latest event lock for reconciliation {reconName}")
+    public void clearLatestEventLockIfNeeded(String reconName) {
+        String query = """
+            SELECT event_monitor_id, status, active
+            FROM st_event_lock
+            WHERE recon_name = ?
+            ORDER BY start_time DESC
+            LIMIT 1
+        """;
+        String update = """
+            UPDATE st_event_lock
+            SET active = 'C', status = 'Completed'
+            WHERE event_monitor_id = ? AND recon_name = ?
+        """;
+        try (PreparedStatement select = dbUtil.conn.prepareStatement(query)) {
+            select.setString(1, reconName);
+            try (ResultSet result = select.executeQuery()) {
+                if (result.next() && (!"Completed".equals(result.getString("status"))
+                        || "Y".equals(result.getString("active")))) {
+                    Object monitorId = result.getObject("event_monitor_id");
+                    try (PreparedStatement statement = dbUtil.conn.prepareStatement(update)) {
+                        statement.setObject(1, monitorId);
+                        statement.setString(2, reconName);
+                        if (statement.executeUpdate() != 1) {
+                            throw new SQLException("Expected to update one event lock for monitor " + monitorId);
+                        }
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to check or clear latest event lock for recon: " + reconName, e);
+        }
     }
 
     /* ======================================================
