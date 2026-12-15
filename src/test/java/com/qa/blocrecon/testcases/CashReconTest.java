@@ -3375,8 +3375,6 @@ public class CashReconTest extends BaseTest {
     @Test(priority = 41, groups = "Prod Issues", description = "PROD15 - Transformation errors in API Import - Event & citems statuses")
     public void _PROD2() throws Exception {
 
-        FileAttachmentUtil.attachExcel("dataFiles/excelFiles/le_51_records.xlsx");
-
         List<String> requiredColumns = Arrays.asList("status", "status_details");
 
         // 1. Trigger import from Event Rule Hierarchies dashboard
@@ -3396,44 +3394,27 @@ public class CashReconTest extends BaseTest {
             softAssert.fail(e.getMessage());
         }
 
-        // 3. Read the required columns from the excel file
-        InputStream is = getClass()
-                .getClassLoader()
-                .getResourceAsStream("dataFiles/excelFiles/le_51_records.xlsx");
-
-        List<Map<String, String>> excelData =
-                ExcelUtil.readExcelNormalizedWithRequiredHeaders(is, "Sheet1", cashDashboardsColumnKeyMapping, requiredColumns);
-
-//        System.out.println("Excel Data\n"+excelData);
-
-//      Debug print
-//        for (Map<String, String> excelDatum : excelData)
-//            System.out.println(excelDatum);
-
-        // 4. Navigate to cash items and select recon & view
+        // 3. Navigate to cash items and select recon & view
         cashItemsPage = homePage.goToCashItems();
         cashItemsPage.selectRecon(prop.getProperty("recon_name"));
 
-        // 5. Check if Cash Items table is not empty
+        // 4. Check if Cash Items table is not empty
         Assert.assertTrue(cashItemsPage.isCashItemsDataPresent(), "Cash Items table is empty but event is completed");
 
-        // 6. Get required columns from Cash Items dashboard
+        // 5. Get required columns from Cash Items dashboard
         gridPage = new GridPage(driver);
         List<Map<String, String>> rawData = gridPage.getGridRawData(requiredColumns);
 
         System.out.println("UI Data\n"+rawData);
 
-//      Debug print
-//        System.out.println("\n");
-//        for (Map<String, String> row : rawData)
-//            System.out.println(row);
-
-        // 8. Compare Cash Items data with expected data
-        List<String> comparisonErrors =
-                ListUtil.compare2DMapsWithDetails(excelData, rawData);
-
-        softAssert.assertTrue(comparisonErrors.isEmpty(),
-                "Status mismatch:\n" + String.join("\n", comparisonErrors));
+        // 6. Verify the status of every fetched record
+        try {
+            gridPage.verifyGridValues(rawData, Map.of(
+                    "status", "Failed",
+                    "status_details", "Failed In Transformations"));
+        } catch (AssertionError e) {
+            softAssert.fail(e.getMessage());
+        }
 
         softAssert.assertAll();
 

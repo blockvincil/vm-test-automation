@@ -98,8 +98,6 @@ public class CashReconPage {
         return By.xpath("//div[contains(@class, 'MenuList')]//div[contains(text(), " + literal + ")]");
     }
 
-    // //div[contains(@class, 'MenuList')]//div[contains(text(), 'Apostrophe')]
-
     /****************************************************** Methods ***************************************************/
 
     public void selectRecon(String reconName) {

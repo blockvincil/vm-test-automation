@@ -28,6 +28,22 @@ public class GridPage {
 
     private By agGridRows = By.xpath("//div[contains(@class,'ag-center-cols-container')]//div[contains(@class,'ag-row') and @row-index]");
 
+    @Step("Verify all fetched grid rows have expected values {expectedValues}")
+    public void verifyGridValues(List<Map<String, String>> rows, Map<String, String> expectedValues) {
+        if (rows.isEmpty()) throw new AssertionError("No grid rows were fetched for validation");
+        List<String> errors = new ArrayList<>();
+        for (int i = 0; i < rows.size(); i++) {
+            for (Map.Entry<String, String> expected : expectedValues.entrySet()) {
+                String actual = rows.get(i).get(expected.getKey());
+                if (!Objects.equals(expected.getValue(), actual)) {
+                    errors.add("Row " + (i + 1) + ", " + expected.getKey() + ": expected '"
+                            + expected.getValue() + "' but found '" + actual + "'");
+                }
+            }
+        }
+        if (!errors.isEmpty()) throw new AssertionError(String.join("\n", errors));
+    }
+
     @Step("Verify grid record {id} in column {idColumn} has date {expectedDate} in column {dateColumn}")
     public void verifyRecordDate(String idColumn, String id, String dateColumn, LocalDate expectedDate) {
         List<Map<String, String>> rows = getGridRawData(Arrays.asList(idColumn, dateColumn));
