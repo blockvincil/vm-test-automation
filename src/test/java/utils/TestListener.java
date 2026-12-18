@@ -10,19 +10,9 @@ import org.testng.ITestResult;
 
 public class TestListener implements ITestListener, IInvokedMethodListener {
 
-    // Attach Excel whenever the test starts
     @Override
     public void onTestStart(ITestResult result) {
-
         System.out.println("TEST STARTED: " + result.getName());
-
-        try {
-            FileAttachmentUtil.attachExcel(
-                    "src/test/resources/testdata/CashItems.xlsx"
-            );
-        } catch (Exception e) {
-            System.out.println("Unable to attach Excel file: " + e.getMessage());
-        }
     }
 
     private void capture(ITestResult result) {
