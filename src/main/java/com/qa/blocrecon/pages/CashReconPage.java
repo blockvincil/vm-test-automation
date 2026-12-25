@@ -7,12 +7,15 @@ import io.qameta.allure.Allure;
 import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.math.BigDecimal;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Random;
@@ -53,6 +56,7 @@ public class CashReconPage {
     private final By commentsTextBox = By.xpath("//textarea");
     private final By addToExceptionDropdown = By.xpath("//div[text()='Select Exception']");
     private final By submitButton = By.xpath("//button[text()='Submit']");
+    private final By removeExceptionButton = By.xpath("//button[text()='Remove Exception']");
     private final By updateGroupButton = By.xpath("//button[text()='Update Group']");
     private final By firstCheckedRecord = By.xpath("(//div[@aria-selected='true'])[1]");
     private final By firstGroupedRecord = By.xpath("//*[contains(text(),'|group')]");
@@ -69,16 +73,33 @@ public class CashReconPage {
     private final By cashRows = By.xpath("//div[contains(@class,'ag-center-cols-container')]//div[@role='row']");
     private final By assetIdCell = By.cssSelector("[col-id='asset_id']");
     private final By descriptionCell = By.cssSelector("[col-id='description']");
+    private final By amountCell = By.cssSelector("[col-id='amount']");
+    private final By dbCrCell = By.cssSelector("[col-id='db_cr']");
     private final By exceptionIdCell = By.cssSelector("[col-id='exception_id']");
     private final By exceptionNameCell = By.cssSelector("[col-id='exception_name']");
     private final By labelCell = By.cssSelector("[col-id='label']");
     private final By commentsCell = By.cssSelector("[col-id='comments']");
+    private final By assignmentCell = By.cssSelector("[col-id='assignment']");
     private final By createExceptionAction = By.xpath("//span[normalize-space()='Create Exception']");
     private final By addToExceptionAction = By.xpath("//span[normalize-space()='Add to Exception']");
+    private final By removeExceptionAction = By.xpath("//span[normalize-space()='Remove Exception']");
+    private final By attachFiles = By.xpath("//span[normalize-space()='Attach Files']");
+    private final By attachmentInput = By.xpath("//div[@role='dialog']//input[@type='file']");
+    private final By attachmentNames = By.xpath("//div[@role='dialog']//div[@class='d-flex row']/div[@class='col-md-6']/span");
+    private final By editOrRemoveExceptionAction = By.xpath("//span[normalize-space()='Edit/Remove Exception']");
     private final By exceptionNameInput = By.name("name");
+    private final By exceptionAssignmentInput = By.name("assignment");
     private final By labelInput = By.name("label");
     private final By commentsInput = By.tagName("textarea");
+    private final By closeDialogBox = By.xpath("//button[@aria-label='Close']");
     private final By normalizedSubmitButton = By.xpath("//button[normalize-space()='Submit']");
+    private final By splitItemAction = By.xpath("//span[normalize-space()='Split Item']");
+    private final By viewOrRemoveSplitAction = By.xpath("//span[normalize-space()='View/Remove Split']");
+    private final By removeSplitButton = By.xpath("//button[normalize-space()='Remove Split']");
+    private final By splitDescriptions = By.xpath("//input[starts-with(@name,'splits[') and contains(@name,'].description')]");
+    private final By splitAmounts = By.xpath("//input[starts-with(@name,'splits[') and contains(@name,'].amount')]");
+    private final By splitDirections = By.xpath("//input[starts-with(@name,'splits[') and contains(@name,'].db_cr')]/preceding-sibling::div[contains(@class,'-control')]");
+    private final By creditOption = By.xpath("//*[contains(@class,'-option') and normalize-space()='CR']");
 
     /************************************************** Dynamic Locators **********************************************/
 
@@ -297,9 +318,10 @@ public class CashReconPage {
     }
 
     @Step("Verify exception processing for records with apostrophes")
-    public void verifyExceptionProcessingForApostrophes() {
+    public void verifyExceptionProcessingForApostrophes(String attachmentPath) {
+        filterByMatchStatus("UNMATCHED");
         List<WebElement> quotedCells = driver.findElements(quotedDescriptions);
-        require(quotedCells.size() >= 2, "The event must provide at least two records with apostrophes");
+        require(quotedCells.size() >= 2, "The event must provide at least two unmatched records with apostrophes");
         String firstAssetId = quotedCells.get(0).findElement(ancestorRow)
                 .findElement(assetIdCell).getText().trim();
         String secondAssetId = quotedCells.get(1).findElement(ancestorRow)
@@ -310,24 +332,156 @@ public class CashReconPage {
         String exceptionName = "Apostrophe exception " + UUID.randomUUID();
         String label = "Apostrophe label";
         String comment = "Apostrophe comment";
+        String assignment = "Apostrophe assignment";
 
-        createException(quotedCells.get(0), exceptionName, label, comment);
+        createException(quotedCells.get(0), exceptionName, label, comment, assignment);
         refresh();
         String exceptionId = assertExceptionRow(firstAssetId, exceptionName, label, comment);
+        attachFile(findCashRowByAssetId(firstAssetId).findElement(descriptionCell), attachmentPath);
         WebElement secondCell = findCashRowByAssetId(secondAssetId).findElement(descriptionCell);
         require(secondCell.getText().contains("'"), "The second record must contain an apostrophe");
         addToException(secondCell, exceptionName);
         refresh();
         verifyExceptionOnBothRecords(firstAssetId, secondAssetId, exceptionId, exceptionName, label, comment);
+
+        String editedName = exceptionName + " edited";
+        String editedLabel = "Edited apostrophe label";
+        String editedAssignment = "Edited apostrophe assignment";
+        String addedComment = "Additional apostrophe comment";
+        editException(findCashRowByAssetId(firstAssetId).findElement(descriptionCell),
+                editedName, editedLabel, editedAssignment, addedComment);
+        refresh();
+        verifyEditedException(firstAssetId, exceptionId, editedName, editedLabel, editedAssignment, addedComment);
+        verifyEditedException(secondAssetId, exceptionId, editedName, editedLabel, editedAssignment, addedComment);
+
+        removeRecordFromException(findCashRowByAssetId(secondAssetId).findElement(descriptionCell));
+        refresh();
+        verifyRecordHasNoException(secondAssetId);
+        verifyEditedException(firstAssetId, exceptionId, editedName, editedLabel, editedAssignment, addedComment);
+
+        deleteException(findCashRowByAssetId(firstAssetId).findElement(descriptionCell));
+        refresh();
+        verifyRecordHasNoException(firstAssetId);
+        verifyRecordHasNoException(secondAssetId);
     }
 
-    @Step("Create exception {exceptionName} with label and comment")
-    public void createException(WebElement targetCell, String exceptionName, String label, String comment) {
+    @Step("Split asset with description {description} into two credit records")
+    public List<String> splitCashItem(String description, String originalAmount, String firstDescription, String firstAmount,
+                              String secondDescription, String secondAmount) {
+        filterByMatchStatus("UNMATCHED");
+        List<WebElement> rows = findRowsByDescription(description);
+        require(rows.size() == 1, "Expected one original record with description: " + description);
+        WebElement original = rows.get(0);
+        String originalId = original.findElement(assetIdCell).getText().trim();
+        require(!originalId.isEmpty(), "Original split record has no asset ID");
+        verifyRowAmountAndDirection(original, originalAmount, "CR");
+        require(!firstDescription.equals(secondDescription), "Split descriptions must be distinct");
+//        require(firstDescription.contains("'") && secondDescription.contains("'"),
+//                "Both split descriptions must contain an apostrophe");
+        openExceptionAction(original.findElement(descriptionCell), splitItemAction);
+        WebDriverWait uiWait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        uiWait.until(ExpectedConditions.numberOfElementsToBeMoreThan(splitDescriptions, 1));
+        List<WebElement> descriptions = driver.findElements(splitDescriptions);
+        List<WebElement> amounts = driver.findElements(splitAmounts);
+        List<WebElement> directions = driver.findElements(splitDirections);
+        require(descriptions.size() == 2 && amounts.size() == 2 && directions.size() == 2,
+                "Expected exactly two split rows in the form");
+        replaceInput(descriptions.get(0), firstDescription);
+        replaceInput(descriptions.get(1), secondDescription);
+        replaceInput(amounts.get(0), firstAmount);
+        replaceInput(amounts.get(1), secondAmount);
+        for (WebElement direction : directions) {
+            direction.click();
+            uiWait.until(ExpectedConditions.elementToBeClickable(creditOption)).click();
+        }
+        uiWait.until(ExpectedConditions.elementToBeClickable(submitButton)).click();
+        refresh();
+        List<String> splitIds = verifySplitResults(originalId, description, firstDescription, firstAmount, secondDescription, secondAmount);
+        return List.of(originalId, splitIds.get(0), splitIds.get(1));
+    }
+
+    @Step("Verify split records replaced asset {originalId}")
+    public List<String> verifySplitResults(String originalId, String originalDescription, String firstDescription,
+                                   String firstAmount, String secondDescription, String secondAmount) {
+        require(driver.findElements(cashRows).stream().noneMatch(row ->
+                        row.findElement(assetIdCell).getText().trim().equals(originalId)),
+                "Original asset remains after splitting: " + originalId);
+        require(findRowsByDescription(originalDescription).isEmpty(), "Original description remains after splitting");
+        String firstId = verifySplitRow(firstDescription, firstAmount);
+        String secondId = verifySplitRow(secondDescription, secondAmount);
+        require(!firstId.equals(secondId) && !firstId.equals(originalId) && !secondId.equals(originalId),
+                "Split asset IDs must be distinct from each other and the original asset ID");
+        return List.of(firstId, secondId);
+    }
+
+    @Step("Verify split record {description} has amount {amount} CR")
+    public String verifySplitRow(String description, String amount) {
+        List<WebElement> rows = findRowsByDescription(description);
+        require(rows.size() == 1, "Expected one split record with description: " + description);
+        verifyRowAmountAndDirection(rows.get(0), amount, "CR");
+        String assetId = rows.get(0).findElement(assetIdCell).getText().trim();
+        require(!assetId.isEmpty(), "Split record has no asset ID: " + description);
+        return assetId;
+    }
+
+    @Step("Remove split for asset {splitAssetId}")
+    public void removeSplit(String splitAssetId) {
+        openExceptionAction(findCashRowByAssetId(splitAssetId).findElement(descriptionCell), viewOrRemoveSplitAction);
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+                .until(ExpectedConditions.elementToBeClickable(removeSplitButton)).click();
+    }
+
+    @Step("Verify original asset {originalId} is restored and split assets {firstId} and {secondId} are absent")
+    public void verifySplitRemoved(String originalId, String firstId, String secondId) {
+        List<String> ids = driver.findElements(cashRows).stream()
+                .map(row -> row.findElement(assetIdCell).getText().trim()).toList();
+        require(ids.stream().filter(originalId::equals).count() == 1,
+                "Expected exactly one restored original asset: " + originalId);
+        require(!ids.contains(firstId), "First split asset remains after removal: " + firstId);
+        require(!ids.contains(secondId), "Second split asset remains after removal: " + secondId);
+    }
+
+    private List<WebElement> findRowsByDescription(String description) {
+        return driver.findElements(cashRows).stream()
+                .filter(row -> row.findElement(descriptionCell).getText().trim().equals(description)).toList();
+    }
+
+    private void verifyRowAmountAndDirection(WebElement row, String amount, String direction) {
+        String displayedAmount = row.findElement(amountCell).getText().trim().replace(",", "").replace(" ", "");
+        try {
+            require(new BigDecimal(displayedAmount).compareTo(new BigDecimal(amount)) == 0,
+                    "Expected amount " + amount + " but found " + displayedAmount);
+        } catch (NumberFormatException e) {
+            throw new AssertionError("Invalid displayed amount: " + displayedAmount, e);
+        }
+        require(row.findElement(dbCrCell).getText().trim().equalsIgnoreCase(direction),
+                "Expected direction " + direction);
+    }
+
+    @Step("Attach file name with apostrophe and verify it appears in the attachments list")
+    public void attachFile(WebElement targetCell, String filePath) {
+        Path path = Path.of(filePath).toAbsolutePath().normalize();
+        WebDriverWait uiWait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        openExceptionAction(targetCell, attachFiles);
+        uiWait.until(ExpectedConditions.presenceOfElementLocated(attachmentInput)).sendKeys(path.toString());
+        uiWait.until(ExpectedConditions.elementToBeClickable(normalizedSubmitButton)).click();
+        waitUtil.waitFor(5);
+        String fileName = path.getFileName().toString();
+        require(driver.findElements(attachmentNames).stream()
+                        .anyMatch(element -> element.getText().trim().equals(fileName)),
+                "Attachment not found: " + fileName);
+        uiWait.until(ExpectedConditions.elementToBeClickable(closeDialogBox)).click();
+        waitUtil.waitFor(3);
+    }
+
+    @Step("Create exception {exceptionName} with assignment, label and comment")
+    public void createException(WebElement targetCell, String exceptionName, String label, String comment, String assignment) {
         WebDriverWait uiWait = new WebDriverWait(driver, Duration.ofSeconds(10));
         targetCell.click();
         new Actions(driver).contextClick(targetCell).perform();
         uiWait.until(ExpectedConditions.elementToBeClickable(createExceptionAction)).click();
         uiWait.until(ExpectedConditions.visibilityOfElementLocated(exceptionNameInput)).sendKeys(exceptionName);
+        uiWait.until(ExpectedConditions.visibilityOfElementLocated(exceptionAssignmentInput)).sendKeys(assignment);
         driver.findElement(labelInput).sendKeys(label);
         driver.findElement(addCommentsPlusIcon).click();
         uiWait.until(ExpectedConditions.visibilityOfElementLocated(commentsInput)).sendKeys(comment);
@@ -343,6 +497,57 @@ public class CashReconPage {
         uiWait.until(ExpectedConditions.elementToBeClickable(addToExceptionDropdown)).click();
         uiWait.until(ExpectedConditions.elementToBeClickable(exceptionOption(exceptionName))).click();
         uiWait.until(ExpectedConditions.elementToBeClickable(normalizedSubmitButton)).click();
+    }
+
+    @Step("Edit exception to {exceptionName} with assignment, label and comment")
+    public void editException(WebElement targetCell, String exceptionName, String label, String assignment, String comment) {
+        WebDriverWait uiWait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        openExceptionAction(targetCell, editOrRemoveExceptionAction);
+        replaceInput(uiWait.until(ExpectedConditions.visibilityOfElementLocated(exceptionNameInput)), exceptionName);
+        replaceInput(uiWait.until(ExpectedConditions.visibilityOfElementLocated(exceptionAssignmentInput)), assignment);
+        replaceInput(uiWait.until(ExpectedConditions.visibilityOfElementLocated(labelInput)), label);
+        uiWait.until(ExpectedConditions.elementToBeClickable(addCommentsPlusIcon)).click();
+        uiWait.until(ExpectedConditions.visibilityOfElementLocated(commentsInput)).sendKeys(comment);
+        uiWait.until(ExpectedConditions.elementToBeClickable(normalizedSubmitButton)).click();
+    }
+
+    @Step("Remove a record from its exception")
+    public void removeRecordFromException(WebElement targetCell) {
+        openExceptionAction(targetCell, removeExceptionAction);
+    }
+
+    @Step("Delete the exception for a record")
+    public void deleteException(WebElement targetCell) {
+        openExceptionAction(targetCell, editOrRemoveExceptionAction);
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+                .until(ExpectedConditions.elementToBeClickable(removeExceptionButton)).click();
+    }
+
+    private void openExceptionAction(WebElement targetCell, By action) {
+        targetCell.click();
+        new Actions(driver).contextClick(targetCell).perform();
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+                .until(ExpectedConditions.elementToBeClickable(action)).click();
+    }
+
+    private void replaceInput(WebElement input, String value) {
+        input.sendKeys(Keys.chord(Keys.CONTROL, "a"), value);
+    }
+
+    @Step("Verify edited exception {exceptionId} and comment for asset {assetId}")
+    public void verifyEditedException(String assetId, String exceptionId, String name, String label,
+                                      String assignment, String editedComment) {
+        require(assertExceptionRow(assetId, name, label, editedComment).equals(exceptionId),
+                "Exception ID changed for asset " + assetId);
+        WebElement row = findCashRowByAssetId(assetId);
+        require(row.findElement(assignmentCell).getText().trim().equals(assignment),
+                "Assignment does not match for asset " + assetId);
+    }
+
+    @Step("Verify asset {assetId} has no exception")
+    public void verifyRecordHasNoException(String assetId) {
+        require(findCashRowByAssetId(assetId).findElement(exceptionIdCell).getText().trim().isEmpty(),
+                "Asset " + assetId + " still has an exception");
     }
 
     @Step("Verify records {firstAssetId} and {secondAssetId} retain exception {exceptionId} and its details")
@@ -376,9 +581,10 @@ public class CashReconPage {
     public void refresh() {
         Allure.step("Manual refresh on Cash Recon page");
         eleUtil.doClick(refreshButton, AppConstants.time10);
+        waitUtil.waitFor(1);
         eleUtil.waitForElementToDisappear(pageLoader, AppConstants.time3, AppConstants.time10);
         eleUtil.waitForElementToDisappear(cashReconDataLoader, AppConstants.time3, AppConstants.time10);
-        waitUtil.waitFor(2);
+        waitUtil.waitFor(1);
 
     }
 

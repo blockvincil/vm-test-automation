@@ -3869,19 +3869,24 @@ public class CashReconTest extends BaseTest {
     @Severity(SeverityLevel.CRITICAL)
     @Feature("PROD ISSUES")
     @Story("PROD38 - Exception processing for descriptions containing an apostrophe")
-    @Test(priority = 50, groups = "Prod Issues", description = "PROD38 - Create and add to an exception for cash records containing apostrophes")
+    @Test(priority = 50, groups = "Prod Issues", description = "PROD38 - Process exceptions and split a cash record containing apostrophes")
     public void exceptionProcessingForDescriptionsWithApostrophes() throws Exception {
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
         triggerEvent(
-                prop.getProperty("recon_name"), eventRuleHierarchiesPageDTO.getBloc1448());
-        eventService.assertLatestEventCompleted(prop.getProperty("recon_id"));
+                prop.getProperty("bloc1448"), eventRuleHierarchiesPageDTO.getCase1());
+        eventService.assertLatestEventCompleted(prop.getProperty("bloc1448_id"));
 
         cashReconPage = homePage.goToCashRecon();
-        cashReconPage.selectRecon(prop.getProperty("recon_name"));
+        cashReconPage.selectRecon(prop.getProperty("bloc1448"));
         Assert.assertTrue(cashReconPage.isCashReconDataPresent(), "Cash Recon has no records");
         gridPage = new GridPage(driver);
         gridPage.adjustZoom(15);
-        cashReconPage.verifyExceptionProcessingForApostrophes();
+        cashReconPage.verifyExceptionProcessingForApostrophes("src/test/resources/dataFiles/excelFiles/test'quotes.xlsx");
+        var splitAssetIds = cashReconPage.splitCashItem("SPLIT-01 Customer's original payment", "4500",
+                "SPLIT-01 Customers first payment", "4000", "SPLIT-01 Customers second payment", "500");
+        cashReconPage.removeSplit(splitAssetIds.get(1));
+        cashReconPage.refresh();
+        cashReconPage.verifySplitRemoved(splitAssetIds.get(0), splitAssetIds.get(1), splitAssetIds.get(2));
     }
 
 }

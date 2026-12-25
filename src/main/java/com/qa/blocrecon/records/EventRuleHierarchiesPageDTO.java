@@ -39,9 +39,14 @@ public class EventRuleHierarchiesPageDTO {
     private String compareSourceImport2;
     private String bloc1448;
     private String consolidated_report;
+    private String case1;
 
     public String getImportData() {
         return importData;
+    }
+
+    public String getCase1() {
+        return case1;
     }
 
     public String getConsolidated_report() {
