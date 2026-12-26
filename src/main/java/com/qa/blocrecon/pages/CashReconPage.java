@@ -46,6 +46,7 @@ public class CashReconPage {
     private final By assetIdFilterBox = By.xpath("//input[@aria-label='ASSET ID Filter Input']");
     private final By checkboxes = By.xpath("//div[@ref='eCheckbox']//input");
     private final By groupItemsButton = By.xpath("//span[text()='Group Items']");
+    private final By addItemsToGroupAction = By.xpath("//span[normalize-space()='Add Items to Group']");
     private final By viewOrRemoveGroupButton = By.xpath("//span[text()='View/Remove Group']");
     private final By createException = By.xpath("//span[text()='Create Exception']");
     private final By addToException = By.xpath("//span[text()='Add to Exception']");
@@ -97,15 +98,19 @@ public class CashReconPage {
     private final By viewOrRemoveSplitAction = By.xpath("//span[normalize-space()='View/Remove Split']");
     private final By removeSplitButton = By.xpath("//button[normalize-space()='Remove Split']");
     private final By splitDescriptions = By.xpath("//input[starts-with(@name,'splits[') and contains(@name,'].description')]");
+    private final By groupDescription = By.xpath("//input[@name='description']");
     private final By splitAmounts = By.xpath("//input[starts-with(@name,'splits[') and contains(@name,'].amount')]");
+    private final By groupAssetId = By.xpath("//input[@name='asset_id']");
     private final By splitDirections = By.xpath("//input[starts-with(@name,'splits[') and contains(@name,'].db_cr')]/preceding-sibling::div[contains(@class,'-control')]");
     private final By creditOption = By.xpath("//*[contains(@class,'-option') and normalize-space()='CR']");
 
     /************************************************** Dynamic Locators **********************************************/
 
+    /** Builds an exception option locator that also supports apostrophes in the name. */
     private By exceptionOption(String exceptionName) {
         String[] parts = exceptionName.split("'", -1);
         String literal = "'" + exceptionName + "'";
+        // XPath 1.0 requires concat when a single-quoted literal contains an apostrophe.
         if (parts.length > 1) {
             StringBuilder builder = new StringBuilder("concat(");
             for (int i = 0; i < parts.length; i++) {
@@ -121,6 +126,7 @@ public class CashReconPage {
 
     /****************************************************** Methods ***************************************************/
 
+    /** Selects a reconciliation and waits for its dashboard data to load. */
     public void selectRecon(String reconName) {
         Allure.step("Select recon " + reconName + " on Cash Recon dashboard");
         eleUtil.doSelectByVisibleText(cashReconDropdown, reconName);
@@ -129,12 +135,14 @@ public class CashReconPage {
         waitUtil.waitFor(3);
     }
 
+    /** Checks whether the cash items grid currently contains rows. */
     public boolean isCashReconDataPresent() {
         Allure.step("Check if some data is present in Cash Items dashboard");
         // eleUtil.waitForElementToDisappear(cashItemsDataLoader, AppConstants.time10);
         return eleUtil.getElementsCount(cashItemsDataRows) > 0;
     }
 
+    /** Filters cash items by match status and returns the displayed row count. */
     private int filterByMatchStatus(String status) {
         Allure.step("Filter by match status='" + status + "'");
         eleUtil.doSendKeys(matchStatusFilterBox, status, AppConstants.time5);
@@ -142,6 +150,7 @@ public class CashReconPage {
         return eleUtil.getElementsCount(cashItemsDataRows);
     }
 
+    /** Filters cash items by asset ID and returns the displayed row count. */
     public int filterByAssetId(String assetId) {
         Allure.step("Filter by Asset Id contains " + assetId);
         eleUtil.doSendKeys(assetIdFilterBox, assetId, AppConstants.time5);
@@ -149,6 +158,7 @@ public class CashReconPage {
         return eleUtil.getElementsCount(cashItemsDataRows);
     }
 
+    /** Checks up to the requested number of available checkboxes. */
     public void checkMultipleCheckboxes(int count) {
         Allure.step("Check " + count + " checkboxes");
         var checkboxElements = eleUtil.getElements(checkboxes);
@@ -157,6 +167,7 @@ public class CashReconPage {
         }
     }
 
+    /** Clicks up to the requested number of group-member remove buttons. */
     private void removeRecordsFromGroup(int count) {
         Allure.step("Click " + count + " remove buttons with 1 second gap");
         var removeButtonElements = eleUtil.getElements(removeButtons);
@@ -167,12 +178,14 @@ public class CashReconPage {
         }
     }
 
+    /** Reads the current notification message. */
     private String getToastMessage() {
         Allure.step("Capture toast message");
         System.out.println("Searching for toast message");
         return eleUtil.doGetText(toastMessage, AppConstants.time10);
     }
 
+    /** Opens the context menu on the element identified by the locator. */
     private void rightClick(By locator) {
         Allure.step("Right click based on locator");
         WebElement element = driver.findElement(locator);
@@ -180,6 +193,7 @@ public class CashReconPage {
         actions.contextClick(element).perform();
     }
 
+    /** Groups available unmatched items and returns the resulting notification. */
     public String groupItems() {
         int unmatchedRecordsCount = filterByMatchStatus("UNMATCHED");
 
@@ -188,6 +202,7 @@ public class CashReconPage {
             return "Grouping not possible - only 1 unmatched record";
         }
 
+        // Leave one record ungrouped when more than two records are available.
         int checkboxesToCheck;
         if (unmatchedRecordsCount == 2) {
             checkboxesToCheck = 2;
@@ -210,6 +225,7 @@ public class CashReconPage {
         return toastMessage;
     }
 
+    /** Removes members from the first group, updates it and returns the notification. */
     public String viewOrRemoveGroup() {
         waitUtil.waitFor(2);
         eleUtil.doClick(firstGroupedRecord);
@@ -222,6 +238,7 @@ public class CashReconPage {
         }
 //        eleUtil.doClick(viewOrRemoveGroupButton);
         Allure.step("Removing all records from group view and update group");
+        // The update flow clicks two fewer remove buttons than the number displayed.
         removeRecordsFromGroup(removeButtonsCount-2);
         eleUtil.doClick(updateGroupButton, AppConstants.time5);
 //        eleUtil.waitForElementToDisappear(pageLoader, AppConstants.time3, AppConstants.time10);
@@ -234,12 +251,16 @@ public class CashReconPage {
         return toastMessage;
     }
 
+    /** Fails the current verification with the supplied message when a condition is false. */
     private void require(boolean condition, String message) {
         if (!condition) {
-            throw new AssertionError(message);
+            Allure.step("Verification failed: " + message, () -> {
+                throw new AssertionError(message);
+            });
         }
     }
 
+    /** Checks that right-clicking a group cannot ungroup a separately selected ordinary transaction. */
     @Step("Verify ungrouping is blocked when an ungrouped transaction is selected")
     public void verifyUngroupingBlockedForSelectedTransaction() {
         prepareGroupForUngroupingCheck();
@@ -253,6 +274,7 @@ public class CashReconPage {
         String ungroupedId = ungrouped.getText().trim();
         String groupId = grouped.getText().trim();
 
+        // The selected row and context-clicked row intentionally differ in this regression.
         selectCashRecord(ungrouped);
         require(isCashRecordSelected(ungrouped), "Ungrouped transaction was not selected");
         rightClickCashRecord(grouped);
@@ -263,27 +285,32 @@ public class CashReconPage {
         verifyRecordsUnchangedAfterUngrouping(before, ungroupedId, groupId);
     }
 
+    /** Creates a group and reloads the grid for the ungrouping regression. */
     @Step("Create a group and refresh the cash reconciliation grid")
     private void prepareGroupForUngroupingCheck() {
         require(groupItems().contains("Items Grouped Successfully"), "Grouping failed");
         refresh();
     }
 
+    /** Selects a cash record by clicking its cell. */
     @Step("Select a cash record")
     public void selectCashRecord(WebElement targetCell) {
         targetCell.click();
     }
 
+    /** Checks the selection state of the row containing a cash cell. */
     @Step("Check whether a cash record is selected")
     public boolean isCashRecordSelected(WebElement targetCell) {
         return "true".equals(targetCell.findElement(ancestorRow).getAttribute("aria-selected"));
     }
 
+    /** Opens the context menu for a cash record. */
     @Step("Right-click a cash record")
     public void rightClickCashRecord(WebElement targetCell) {
         new Actions(driver).contextClick(targetCell).perform();
     }
 
+    /** Opens the View/Remove Group action from the context menu. */
     @Step("Open View/Remove Group")
     public void openViewOrRemoveGroup() {
         WebDriverWait uiWait = new WebDriverWait(driver, Duration.ofSeconds(10));
@@ -291,6 +318,7 @@ public class CashReconPage {
         waitUtil.waitFor(2);
     }
 
+    /** Invokes Remove Group only when the action is visible and enabled. */
     @Step("Remove group if the action is available")
     public void removeGroupIfAvailable() {
         List<WebElement> removeGroup = driver.findElements(removeGroupAction);
@@ -300,6 +328,7 @@ public class CashReconPage {
         }
     }
 
+    /** Verifies that group editing and a successful removal notification are absent. */
     @Step("Verify group editing is blocked for an ordinary transaction")
     private void verifyUngroupingBlocked() {
         require(driver.findElements(groupEditingButtons)
@@ -308,6 +337,7 @@ public class CashReconPage {
                 "Ungrouping succeeded for an ordinary transaction");
     }
 
+    /** Refreshes the grid and compares its asset IDs with the pre-action snapshot. */
     @Step("Refresh and verify group {groupId} and ungrouped transaction {ungroupedId} are unchanged")
     private void verifyRecordsUnchangedAfterUngrouping(List<String> before, String ungroupedId, String groupId) {
         refresh();
@@ -317,6 +347,7 @@ public class CashReconPage {
         require(after.equals(before), "Cash reconciliation records changed despite the invalid selection");
     }
 
+    /** Exercises the exception lifecycle on unmatched records containing apostrophes. */
     @Step("Verify exception processing for records with apostrophes")
     public void verifyExceptionProcessingForApostrophes(String attachmentPath) {
         filterByMatchStatus("UNMATCHED");
@@ -334,6 +365,7 @@ public class CashReconPage {
         String comment = "Apostrophe comment";
         String assignment = "Apostrophe assignment";
 
+        // Save asset IDs before refreshing because the original grid elements may be replaced.
         createException(quotedCells.get(0), exceptionName, label, comment, assignment);
         refresh();
         String exceptionId = assertExceptionRow(firstAssetId, exceptionName, label, comment);
@@ -344,6 +376,7 @@ public class CashReconPage {
         refresh();
         verifyExceptionOnBothRecords(firstAssetId, secondAssetId, exceptionId, exceptionName, label, comment);
 
+        // An edit applies to both assets; the edited comment replaces the previous one.
         String editedName = exceptionName + " edited";
         String editedLabel = "Edited apostrophe label";
         String editedAssignment = "Edited apostrophe assignment";
@@ -354,6 +387,7 @@ public class CashReconPage {
         verifyEditedException(firstAssetId, exceptionId, editedName, editedLabel, editedAssignment, addedComment);
         verifyEditedException(secondAssetId, exceptionId, editedName, editedLabel, editedAssignment, addedComment);
 
+        // Removing one asset must leave the shared exception on the other asset.
         removeRecordFromException(findCashRowByAssetId(secondAssetId).findElement(descriptionCell));
         refresh();
         verifyRecordHasNoException(secondAssetId);
@@ -365,6 +399,7 @@ public class CashReconPage {
         verifyRecordHasNoException(secondAssetId);
     }
 
+    /** Splits one unmatched credit asset into two records and returns the original and split IDs. */
     @Step("Split asset with description {description} into two credit records")
     public List<String> splitCashItem(String description, String originalAmount, String firstDescription, String firstAmount,
                               String secondDescription, String secondAmount) {
@@ -380,6 +415,7 @@ public class CashReconPage {
 //                "Both split descriptions must contain an apostrophe");
         openExceptionAction(original.findElement(descriptionCell), splitItemAction);
         WebDriverWait uiWait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        // Pair fields by their form-row order only after both split rows are present.
         uiWait.until(ExpectedConditions.numberOfElementsToBeMoreThan(splitDescriptions, 1));
         List<WebElement> descriptions = driver.findElements(splitDescriptions);
         List<WebElement> amounts = driver.findElements(splitAmounts);
@@ -397,9 +433,11 @@ public class CashReconPage {
         uiWait.until(ExpectedConditions.elementToBeClickable(submitButton)).click();
         refresh();
         List<String> splitIds = verifySplitResults(originalId, description, firstDescription, firstAmount, secondDescription, secondAmount);
+        // Callers use this order to remove the split and verify the original asset is restored.
         return List.of(originalId, splitIds.get(0), splitIds.get(1));
     }
 
+    /** Verifies the original is replaced by two distinct split assets and returns their IDs. */
     @Step("Verify split records replaced asset {originalId}")
     public List<String> verifySplitResults(String originalId, String originalDescription, String firstDescription,
                                    String firstAmount, String secondDescription, String secondAmount) {
@@ -414,6 +452,7 @@ public class CashReconPage {
         return List.of(firstId, secondId);
     }
 
+    /** Verifies a split record's amount and direction and returns its asset ID. */
     @Step("Verify split record {description} has amount {amount} CR")
     public String verifySplitRow(String description, String amount) {
         List<WebElement> rows = findRowsByDescription(description);
@@ -424,6 +463,7 @@ public class CashReconPage {
         return assetId;
     }
 
+    /** Removes the split containing the specified split asset. */
     @Step("Remove split for asset {splitAssetId}")
     public void removeSplit(String splitAssetId) {
         openExceptionAction(findCashRowByAssetId(splitAssetId).findElement(descriptionCell), viewOrRemoveSplitAction);
@@ -431,6 +471,7 @@ public class CashReconPage {
                 .until(ExpectedConditions.elementToBeClickable(removeSplitButton)).click();
     }
 
+    /** Checks that the original asset is restored and both split assets are absent from displayed rows. */
     @Step("Verify original asset {originalId} is restored and split assets {firstId} and {secondId} are absent")
     public void verifySplitRemoved(String originalId, String firstId, String secondId) {
         List<String> ids = driver.findElements(cashRows).stream()
@@ -441,13 +482,104 @@ public class CashReconPage {
         require(!ids.contains(secondId), "Second split asset remains after removal: " + secondId);
     }
 
+    /** Collects distinct nonempty asset IDs for displayed rows with the given description. */
+    @Step("Capture {expectedCount} asset IDs with description {description}")
+    public List<String> captureAssetIds(String description, int expectedCount) {
+        List<String> ids = findRowsByDescription(description).stream()
+                .map(row -> row.findElement(assetIdCell).getText().trim()).toList();
+        require(ids.size() == expectedCount, "Expected " + expectedCount + " records with description: " + description);
+        require(ids.stream().noneMatch(String::isEmpty) && ids.stream().distinct().count() == expectedCount,
+                "Asset IDs must be nonempty and distinct for: " + description);
+        return ids;
+    }
+
+    /** Selects the requested assets and verifies the displayed selection. */
+    @Step("Select cash assets {assetIds}")
+    public void selectCashAssets(List<String> assetIds) {
+        require(!assetIds.isEmpty(), "At least one asset must be selected");
+        // A normal click starts a fresh selection; control-clicks add the remaining assets.
+        WebElement first = visibleCashDescriptionCell(assetIds.get(0));
+        first.click();
+        for (int i = 1; i < assetIds.size(); i++) {
+            WebElement cell = visibleCashDescriptionCell(assetIds.get(i));
+            new Actions(driver).keyDown(Keys.CONTROL).click(cell).keyUp(Keys.CONTROL).perform();
+        }
+        for (String id : assetIds) {
+            require("true".equals(findCashRowByAssetId(id).getAttribute("aria-selected")),
+                    "Asset was not selected: " + id);
+        }
+        require(driver.findElements(cashRows).stream()
+                        .filter(row -> "true".equals(row.getAttribute("aria-selected"))).count() == assetIds.size(),
+                "Unexpected cash assets are selected");
+    }
+
+    /** Scrolls an asset's description cell into view before it is clicked. */
+    private WebElement visibleCashDescriptionCell(String assetId) {
+        WebElement cell = findCashRowByAssetId(assetId).findElement(descriptionCell);
+        js.executeScript("arguments[0].scrollIntoView({block: 'center', inline: 'center'});", cell);
+        return cell;
+    }
+
+    /** Creates a group for the selected assets and returns its generated asset ID. */
+    @Step("Group assets {assetIds} with description {description}")
+    public String createCashGroup(List<String> assetIds, String description) {
+        selectCashAssets(assetIds);
+        rightClickCashRecord(visibleCashDescriptionCell(assetIds.get(0)));
+        WebDriverWait uiWait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        uiWait.until(ExpectedConditions.elementToBeClickable(groupItemsButton)).click();
+        replaceInput(uiWait.until(ExpectedConditions.visibilityOfElementLocated(groupDescription)), description);
+        String groupId = uiWait.until(ExpectedConditions.visibilityOfElementLocated(groupAssetId)).getAttribute("value").trim();
+        require(!groupId.isEmpty() && !assetIds.contains(groupId), "Group must have a distinct asset ID");
+        uiWait.until(ExpectedConditions.elementToBeClickable(submitButton)).click();
+        return groupId;
+    }
+
+    /** Adds the specified assets to an existing cash group. */
+    @Step("Add assets {assetIds} to group {groupId}")
+    public void addCashAssetsToGroup(String groupId, List<String> assetIds) {
+        List<String> selection = new java.util.ArrayList<>();
+        selection.add(groupId);
+        selection.addAll(assetIds);
+        selectCashAssets(selection);
+        rightClickCashRecord(visibleCashDescriptionCell(groupId));
+        WebDriverWait uiWait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        uiWait.until(ExpectedConditions.elementToBeClickable(addItemsToGroupAction)).click();
+        uiWait.until(ExpectedConditions.elementToBeClickable(updateGroupButton)).click();
+    }
+
+    /** Removes the specified cash group through its group dialog. */
+    @Step("Remove cash group {groupId}")
+    public void removeCashGroup(String groupId) {
+        selectCashAssets(List.of(groupId));
+        rightClickCashRecord(visibleCashDescriptionCell(groupId));
+        openViewOrRemoveGroup();
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+                .until(ExpectedConditions.elementToBeClickable(removeGroupAction)).click();
+    }
+
+    /** Checks presence and absence of asset IDs among the currently rendered grid rows. */
+    @Step("Verify present assets {presentIds} and absent assets {absentIds}")
+    public void verifyCashAssetPresence(List<String> presentIds, List<String> absentIds) {
+        List<String> ids = driver.findElements(cashRows).stream()
+                .map(row -> row.findElement(assetIdCell).getText().trim()).toList();
+        for (String id : presentIds) {
+            require(ids.stream().filter(id::equals).count() == 1, "Expected exactly one asset: " + id);
+        }
+        for (String id : absentIds) {
+            require(!ids.contains(id), "Asset should not be present: " + id);
+        }
+    }
+
+    /** Finds rendered cash rows whose description exactly matches the supplied text. */
     private List<WebElement> findRowsByDescription(String description) {
         return driver.findElements(cashRows).stream()
                 .filter(row -> row.findElement(descriptionCell).getText().trim().equals(description)).toList();
     }
 
+    /** Verifies a cash row's numeric amount and debit/credit direction. */
     private void verifyRowAmountAndDirection(WebElement row, String amount, String direction) {
         String displayedAmount = row.findElement(amountCell).getText().trim().replace(",", "").replace(" ", "");
+        // Compare numeric values rather than display formatting or decimal scale.
         try {
             require(new BigDecimal(displayedAmount).compareTo(new BigDecimal(amount)) == 0,
                     "Expected amount " + amount + " but found " + displayedAmount);
@@ -458,6 +590,7 @@ public class CashReconPage {
                 "Expected direction " + direction);
     }
 
+    /** Uploads a file to a cash record and verifies its name in the attachment dialog. */
     @Step("Attach file name with apostrophe and verify it appears in the attachments list")
     public void attachFile(WebElement targetCell, String filePath) {
         Path path = Path.of(filePath).toAbsolutePath().normalize();
@@ -474,6 +607,7 @@ public class CashReconPage {
         waitUtil.waitFor(3);
     }
 
+    /** Creates an exception on a cash record with the supplied details. */
     @Step("Create exception {exceptionName} with assignment, label and comment")
     public void createException(WebElement targetCell, String exceptionName, String label, String comment, String assignment) {
         WebDriverWait uiWait = new WebDriverWait(driver, Duration.ofSeconds(10));
@@ -488,6 +622,7 @@ public class CashReconPage {
         uiWait.until(ExpectedConditions.elementToBeClickable(normalizedSubmitButton)).click();
     }
 
+    /** Adds a cash record to an existing exception selected by name. */
     @Step("Add a record to exception {exceptionName}")
     public void addToException(WebElement targetCell, String exceptionName) {
         WebDriverWait uiWait = new WebDriverWait(driver, Duration.ofSeconds(10));
@@ -499,6 +634,7 @@ public class CashReconPage {
         uiWait.until(ExpectedConditions.elementToBeClickable(normalizedSubmitButton)).click();
     }
 
+    /** Updates the exception name, assignment, label and comment for a cash record. */
     @Step("Edit exception to {exceptionName} with assignment, label and comment")
     public void editException(WebElement targetCell, String exceptionName, String label, String assignment, String comment) {
         WebDriverWait uiWait = new WebDriverWait(driver, Duration.ofSeconds(10));
@@ -511,11 +647,13 @@ public class CashReconPage {
         uiWait.until(ExpectedConditions.elementToBeClickable(normalizedSubmitButton)).click();
     }
 
+    /** Removes a cash record from its exception without deleting the exception itself. */
     @Step("Remove a record from its exception")
     public void removeRecordFromException(WebElement targetCell) {
         openExceptionAction(targetCell, removeExceptionAction);
     }
 
+    /** Deletes the exception associated with a cash record through the edit dialog. */
     @Step("Delete the exception for a record")
     public void deleteException(WebElement targetCell) {
         openExceptionAction(targetCell, editOrRemoveExceptionAction);
@@ -523,6 +661,7 @@ public class CashReconPage {
                 .until(ExpectedConditions.elementToBeClickable(removeExceptionButton)).click();
     }
 
+    /** Selects a cash cell and invokes the specified context-menu action. */
     private void openExceptionAction(WebElement targetCell, By action) {
         targetCell.click();
         new Actions(driver).contextClick(targetCell).perform();
@@ -530,10 +669,12 @@ public class CashReconPage {
                 .until(ExpectedConditions.elementToBeClickable(action)).click();
     }
 
+    /** Replaces the current input value using select-all and typing. */
     private void replaceInput(WebElement input, String value) {
         input.sendKeys(Keys.chord(Keys.CONTROL, "a"), value);
     }
 
+    /** Verifies the edited exception details and unchanged exception ID for an asset. */
     @Step("Verify edited exception {exceptionId} and comment for asset {assetId}")
     public void verifyEditedException(String assetId, String exceptionId, String name, String label,
                                       String assignment, String editedComment) {
@@ -544,12 +685,14 @@ public class CashReconPage {
                 "Assignment does not match for asset " + assetId);
     }
 
+    /** Verifies that an asset's exception ID is blank. */
     @Step("Verify asset {assetId} has no exception")
     public void verifyRecordHasNoException(String assetId) {
         require(findCashRowByAssetId(assetId).findElement(exceptionIdCell).getText().trim().isEmpty(),
                 "Asset " + assetId + " still has an exception");
     }
 
+    /** Verifies that both assets share the expected exception and details. */
     @Step("Verify records {firstAssetId} and {secondAssetId} retain exception {exceptionId} and its details")
     private void verifyExceptionOnBothRecords(String firstAssetId, String secondAssetId, String exceptionId,
                                               String exceptionName, String label, String comment) {
@@ -559,6 +702,7 @@ public class CashReconPage {
                 "The second record was not added to the created exception");
     }
 
+    /** Finds the unique rendered cash row for an asset ID. */
     private WebElement findCashRowByAssetId(String assetId) {
         List<WebElement> rows = driver.findElements(cashRows)
                 .stream().filter(row -> row.findElement(assetIdCell).getText().trim().equals(assetId))
@@ -567,6 +711,7 @@ public class CashReconPage {
         return rows.get(0);
     }
 
+    /** Verifies an asset's exception details and returns its nonempty exception ID. */
     @Step("Verify exception ID, name, label and comment for asset {assetId}")
     private String assertExceptionRow(String assetId, String exceptionName, String label, String comment) {
         WebElement row = findCashRowByAssetId(assetId);
@@ -578,6 +723,7 @@ public class CashReconPage {
         return exceptionId;
     }
 
+    /** Refreshes the cash reconciliation grid and waits for its loaders to disappear. */
     public void refresh() {
         Allure.step("Manual refresh on Cash Recon page");
         eleUtil.doClick(refreshButton, AppConstants.time10);

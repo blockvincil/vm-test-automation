@@ -3869,7 +3869,7 @@ public class CashReconTest extends BaseTest {
     @Severity(SeverityLevel.CRITICAL)
     @Feature("PROD ISSUES")
     @Story("PROD38 - Exception processing for descriptions containing an apostrophe")
-    @Test(priority = 50, groups = "Prod Issues", description = "PROD38 - Process exceptions and split a cash record containing apostrophes")
+    @Test(priority = 50, groups = "Prod Issues", description = "PROD38 - Process exceptions, split and group cash records containing apostrophes")
     public void exceptionProcessingForDescriptionsWithApostrophes() throws Exception {
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
         triggerEvent(
@@ -3881,12 +3881,32 @@ public class CashReconTest extends BaseTest {
         Assert.assertTrue(cashReconPage.isCashReconDataPresent(), "Cash Recon has no records");
         gridPage = new GridPage(driver);
         gridPage.adjustZoom(15);
+
+        // Exception cases
         cashReconPage.verifyExceptionProcessingForApostrophes("src/test/resources/dataFiles/excelFiles/test'quotes.xlsx");
+
+        // Split cases
         var splitAssetIds = cashReconPage.splitCashItem("SPLIT-01 Customer's original payment", "4500",
                 "SPLIT-01 Customers first payment", "4000", "SPLIT-01 Customers second payment", "500");
         cashReconPage.removeSplit(splitAssetIds.get(1));
         cashReconPage.refresh();
         cashReconPage.verifySplitRemoved(splitAssetIds.get(0), splitAssetIds.get(1), splitAssetIds.get(2));
+
+        // Group cases
+        var firstGroupIds = cashReconPage.captureAssetIds("GRP-01 Trader's charge", 3);
+        var additionalGroupIds = cashReconPage.captureAssetIds("GRP-02 Trader's second charge", 2);
+        var allGroupIds = new java.util.ArrayList<String>(firstGroupIds);
+        allGroupIds.addAll(additionalGroupIds);
+        Assert.assertEquals(allGroupIds.stream().distinct().count(), 5L, "Group asset IDs must be distinct");
+        String groupId = cashReconPage.createCashGroup(firstGroupIds, "GRP-01 Traders grouped charge");
+        cashReconPage.refresh();
+        cashReconPage.verifyCashAssetPresence(java.util.List.of(groupId), firstGroupIds);
+        cashReconPage.addCashAssetsToGroup(groupId, additionalGroupIds);
+        cashReconPage.refresh();
+        cashReconPage.verifyCashAssetPresence(java.util.List.of(groupId), allGroupIds);
+        cashReconPage.removeCashGroup(groupId);
+        cashReconPage.refresh();
+        cashReconPage.verifyCashAssetPresence(allGroupIds, java.util.List.of(groupId));
     }
 
 }
