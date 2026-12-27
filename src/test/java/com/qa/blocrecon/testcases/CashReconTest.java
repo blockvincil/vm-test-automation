@@ -3624,6 +3624,10 @@ public class CashReconTest extends BaseTest {
     @Test(priority = 47, groups = "Prod Issues", description = "PROD2 - When Parallel Processing handles the same file twice for a single import rule, the event remains stuck in Running")
     public void _PROD8() throws InterruptedException {
 
+        FileAttachmentUtil.attachExcel("dataFiles/excelFiles/ppr1.xlsx");
+        FileAttachmentUtil.attachExcel("dataFiles/excelFiles/ppr2.xlsx");
+        FileAttachmentUtil.attachExcel("dataFiles/excelFiles/ppr3.xlsx");
+
         // 1. Trigger import from Event Rule Hierarchies dashboard
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
 
@@ -3837,6 +3841,9 @@ public class CashReconTest extends BaseTest {
     @Story("PROD32 - Ungrouping is blocked when the selected record is not a group")
     @Test(priority = 48, groups = "Prod Issues", description = "PROD32 - Right-clicking a group must not ungroup a selected ordinary transaction")
     public void ungroupingIsBlockedForSelectedUngroupedTransaction() throws Exception {
+
+        FileAttachmentUtil.attachExcel("dataFiles/excelFiles/prod3.xlsx");
+
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
         triggerEvent(
                 prop.getProperty("recon_name"), eventRuleHierarchiesPageDTO.getprod_group_issue());
@@ -3871,6 +3878,11 @@ public class CashReconTest extends BaseTest {
     @Story("PROD38 - Exception processing for descriptions containing an apostrophe")
     @Test(priority = 50, groups = "Prod Issues", description = "PROD38 - Process exceptions, split and group cash records containing apostrophes")
     public void exceptionProcessingForDescriptionsWithApostrophes() throws Exception {
+
+        FileAttachmentUtil.attachExcel("dataFiles/excelFiles/CashRecon_Apostrophe_Main.xlsx");
+        FileAttachmentUtil.attachExcel("dataFiles/excelFiles/CashRecon_Apostrophe_SecondAccount.xlsx");
+        FileAttachmentUtil.attachExcel("dataFiles/excelFiles/test'quotes.xlsx");
+
         eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
         triggerEvent(
                 prop.getProperty("bloc1448"), eventRuleHierarchiesPageDTO.getCase1());
@@ -3895,7 +3907,7 @@ public class CashReconTest extends BaseTest {
         // Group cases
         var firstGroupIds = cashReconPage.captureAssetIds("GRP-01 Trader's charge", 3);
         var additionalGroupIds = cashReconPage.captureAssetIds("GRP-02 Trader's second charge", 2);
-        var allGroupIds = new java.util.ArrayList<String>(firstGroupIds);
+        var allGroupIds = new java.util.ArrayList<>(firstGroupIds);
         allGroupIds.addAll(additionalGroupIds);
         Assert.assertEquals(allGroupIds.stream().distinct().count(), 5L, "Group asset IDs must be distinct");
         String groupId = cashReconPage.createCashGroup(firstGroupIds, "GRP-01 Traders grouped charge");
