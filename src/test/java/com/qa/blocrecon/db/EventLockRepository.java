@@ -6,6 +6,7 @@ import io.qameta.allure.Step;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 
 public class EventLockRepository {
 
@@ -52,6 +53,43 @@ public class EventLockRepository {
     /* ======================================================
        DB READ METHODS (NO ASSERTIONS HERE)
        ====================================================== */
+
+    @Step("Capture latest event monitor ID for reconciliation {reconId}")
+    public String getLatestEventMonitorId(String reconId) {
+        String query = """
+            SELECT event_monitor_id
+            FROM st_event_lock
+            WHERE recon_id = ?
+            ORDER BY start_time DESC
+            LIMIT 1
+        """;
+        try (PreparedStatement ps = dbUtil.conn.prepareStatement(query)) {
+            ps.setString(1, reconId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString("event_monitor_id") : null;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to fetch latest event monitor ID for reconId: " + reconId, e);
+        }
+    }
+
+    @Step("Get status of event monitor {monitorId} for reconciliation {reconId}")
+    public String getEventStatus(String reconId, String monitorId) {
+        String query = """
+            SELECT status
+            FROM st_event_lock
+            WHERE recon_id = ? AND event_monitor_id = ?
+        """;
+        try (PreparedStatement ps = dbUtil.conn.prepareStatement(query)) {
+            ps.setString(1, reconId);
+            ps.setObject(2, monitorId, Types.OTHER);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString("status") : null;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to fetch event status for monitor: " + monitorId, e);
+        }
+    }
 
     public String getLatestEventStatus(String reconId) {
 

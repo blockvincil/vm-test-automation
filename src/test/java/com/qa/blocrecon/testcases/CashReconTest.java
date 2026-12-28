@@ -3874,6 +3874,47 @@ public class CashReconTest extends BaseTest {
 
     @Owner("QA")
     @Severity(SeverityLevel.CRITICAL)
+    @Feature("Cash Recon")
+    @Story("Verify write-off records after an unmatch error")
+    @Test(priority = 51, groups = "Prod Issues", description = "Verify imported cash item statuses and write-off records after an unmatch error")
+    public void verifyWriteOffRecordsAfterUnmatchError() throws Exception {
+
+        FileAttachmentUtil.attachExcel("dataFiles/excelFiles/bloc_1391.xlsx");
+
+        String reconName = prop.getProperty("bloc_1391");
+        String reconId = prop.getProperty("bloc_1391_id");
+
+        eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
+        String previousMonitorId = eventService.captureLatestEventMonitorId(reconId);
+        triggerEvent(reconName, eventRuleHierarchiesPageDTO.getImportAndMatch()/*"writeoffImportAndMatch"*/);
+        eventService.assertNewEventCompleted(reconId, previousMonitorId, 20 * 60);
+
+        cashItemsPage = homePage.goToCashItems();
+        cashItemsPage.selectRecon(reconName);
+        gridPage = new GridPage(driver);
+//        gridPage.adjustZoom(15);
+        gridPage.applyColumnFilter("Status", "Not equal", "Sent To Recon");
+        gridPage.verifyFilteredRowCount(0);
+        gridPage.adjustZoom(100);
+
+        eventRuleHierarchiesPage = homePage.goToEventRuleHierarchies();
+        previousMonitorId = eventService.captureLatestEventMonitorId(reconId);
+        triggerEvent(reconName, eventRuleHierarchiesPageDTO.getUnmatch());
+        String unmatchStatus = eventService.assertNewEventCompletedOrErrored(reconId, previousMonitorId, 3 * 60);
+        if ("Completed".equalsIgnoreCase(unmatchStatus)) {
+            io.qameta.allure.Allure.step("Unmatch completed successfully for " + reconName);
+            return;
+        }
+
+        cashReconPage = homePage.goToCashRecon();
+        cashReconPage.selectRecon(reconName);
+        gridPage.adjustZoom(15);
+        gridPage.applyColumnFilter("Description", "Contains", "Write-Off");
+        gridPage.verifyFilteredRowCount(6);
+    }
+
+    @Owner("QA")
+    @Severity(SeverityLevel.CRITICAL)
     @Feature("PROD ISSUES")
     @Story("PROD38 - Exception processing for descriptions containing an apostrophe")
     @Test(priority = 50, groups = "Prod Issues", description = "PROD38 - Process exceptions, split and group cash records containing apostrophes")

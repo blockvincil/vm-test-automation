@@ -19,6 +19,77 @@ public class EventService {
         this.repository = repository;
     }
 
+    /** Returns null when no monitor exists; call before triggering the event. */
+    @Step("Capture latest event monitor ID for reconciliation {reconId}")
+    public String captureLatestEventMonitorId(String reconId) {
+        return repository.getLatestEventMonitorId(reconId);
+    }
+
+    @Step("Assert new event completes for reconciliation {reconId}")
+    public String assertNewEventCompleted(String reconId, String previousMonitorId, int timeoutSeconds) {
+        return assertNewEventOutcome(reconId, previousMonitorId, timeoutSeconds, false);
+    }
+
+    @Step("Assert new event ends with an error for reconciliation {reconId}")
+    public String assertNewEventFailedOrCompletedWithError(String reconId, String previousMonitorId, int timeoutSeconds) {
+        return assertNewEventOutcome(reconId, previousMonitorId, timeoutSeconds, true);
+    }
+
+    private String assertNewEventOutcome(String reconId, String previousMonitorId, int timeoutSeconds, boolean expectError) {
+        String[] outcome = waitForNewEventOutcome(reconId, previousMonitorId, timeoutSeconds);
+        String status = outcome[1];
+        boolean matches = expectError
+                ? "Error".equalsIgnoreCase(status) || "Completed With Error".equalsIgnoreCase(status)
+                : "Completed".equalsIgnoreCase(status);
+        Assert.assertTrue(matches, "Unexpected final status " + status + " for monitor " + outcome[0]);
+        return outcome[0];
+    }
+
+    @Step("Check new event outcome for reconciliation {reconId}")
+    public String assertNewEventCompletedOrErrored(String reconId, String previousMonitorId, int timeoutSeconds) {
+        String[] outcome = waitForNewEventOutcome(reconId, previousMonitorId, timeoutSeconds);
+        String status = outcome[1];
+        Assert.assertTrue("Completed".equalsIgnoreCase(status) || "Error".equalsIgnoreCase(status)
+                        || "Completed With Error".equalsIgnoreCase(status),
+                "Unexpected final status " + status + " for monitor " + outcome[0]);
+        return status;
+    }
+
+    private String[] waitForNewEventOutcome(String reconId, String previousMonitorId, int timeoutSeconds) {
+        if (timeoutSeconds <= 0) {
+            throw new IllegalArgumentException("timeoutSeconds must be positive");
+        }
+        long deadline = System.nanoTime() + timeoutSeconds * 1_000_000_000L;
+        String monitorId = null;
+        String status = null;
+        while (System.nanoTime() < deadline) {
+            if (monitorId == null) {
+                String latestId = repository.getLatestEventMonitorId(reconId);
+                if (latestId != null && !latestId.equals(previousMonitorId)) {
+                    monitorId = latestId;
+                }
+            }
+            if (monitorId != null) {
+                status = repository.getEventStatus(reconId, monitorId);
+                if (isFinalStatus(status)) {
+                    return new String[]{monitorId, status};
+                }
+            }
+            long remainingNanos = deadline - System.nanoTime();
+            if (remainingNanos > 0) {
+                try {
+                    long sleepMillis = Math.min(POLL_INTERVAL_MS, Math.max(1, remainingNanos / 1_000_000L));
+                    Thread.sleep(sleepMillis);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new AssertionError("Interrupted while waiting for a new event for reconId: " + reconId, e);
+                }
+            }
+        }
+        throw new AssertionError("Timed out waiting for a new event outcome for reconId: " + reconId
+                + " | previous monitor: " + previousMonitorId + " | new monitor: " + monitorId + " | status: " + status);
+    }
+
     public void clearLatestEventLockIfNeeded(String reconName) {
         repository.clearLatestEventLockIfNeeded(reconName);
     }

@@ -38,6 +38,8 @@
     "compareSourceImport2": "compareSourceImport2",
     "bloc1448": "bloc1448",
     "consolidated_report": "CONSOLIDATED_REPORT",
-    "case1": "CASE1"
+    "case1": "CASE1",
+    "importAndMatch": "IMPORTandMATCH",
+    "unmatch": "UNMATCH"
   }
 }
